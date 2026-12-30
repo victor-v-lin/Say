@@ -2,7 +2,7 @@
 
 A quiet place to message friends. By vLin.
 
-Planned address: https://victor-v-lin.github.io/Say/
+Live: https://victor-v-lin.github.io/Say/
 
 Plain HTML, CSS and JavaScript with no build step. Messages are stored in Firestore and keep an offline copy on the device while signed in.
 
@@ -22,6 +22,8 @@ Plain HTML, CSS and JavaScript with no build step. Messages are stored in Firest
 
 Say shares sign-in and the offline cache with Altar on this address, so keep the Firebase SDK version in `FB` the same as Altar's.
 
-After changing files, raise the cache name in `sw.js` (`say-v1` to `say-v2`).
+The styles between the "vLin shared" comments are the same block as in Cedar, Altar, Deeper, Write and FirstIndex.
+
+After changing icons or the manifest, raise `CACHE` in `sw.js`.
 
 © 2026 vLin. All rights reserved.
