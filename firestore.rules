@@ -75,6 +75,69 @@ service cloud.firestore {
           allow delete: if friends() && resource.data.from == uid();
         }
       }
+
+      // Group chats. A group starts with only its creator. After that, people are
+      // added one at a time, and only by a member who is already their friend.
+      match /groups/{group} {
+        function was() { return resource.data; }
+        function now() { return request.resource.data; }
+        function changed() { return now().diff(was()).affectedKeys(); }
+        function goodName() { return now().name is string && now().name.size() > 0 && now().name.size() <= 60; }
+        function isFriend(other) {
+          let pair = uid() < other ? uid() + '__' + other : other + '__' + uid();
+          return get(/databases/$(database)/documents/apps/say/chats/$(pair)).data.state == 'on';
+        }
+
+        function adding() {
+          return changed().hasOnly(['members']) && now().members.size() == was().members.size() + 1
+            && now().members.size() <= 20
+            && now().members == was().members.concat([now().members[now().members.size() - 1]])
+            && isFriend(now().members[now().members.size() - 1]);
+        }
+        function removing() {
+          return was().by == uid() && changed().hasOnly(['members']) && uid() in now().members
+            && now().members.size() == was().members.size() - 1 && was().members.hasAll(now().members);
+        }
+        function leaving() {
+          return changed().hasOnly(['members', 'by']) && now().members == was().members.removeAll([uid()])
+            && now().members.size() > 0 && now().by in now().members
+            && (was().by == uid() || now().by == was().by);
+        }
+        function renaming() { return changed().hasOnly(['name']) && goodName(); }
+        function talking() {
+          return changed().hasOnly(['last', 'seen'])
+            && (!changed().hasAny(['last']) || (now().last.from == uid() && now().last.text.size() <= 200))
+            && now().get('seen', {}).diff(was().get('seen', {})).affectedKeys().hasOnly([uid()]);
+        }
+
+        allow read: if request.auth != null && uid() in resource.data.members;
+        allow create: if verified() && now().members == [uid()] && now().by == uid() && goodName()
+          && now().keys().hasOnly(['name', 'members', 'by', 'at']);
+        allow update: if verified() && uid() in was().members
+          && (talking() || renaming() || leaving() || removing() || adding());
+        allow delete: if request.auth != null && was().members == [uid()];
+
+        match /messages/{message} {
+          function inGroup() {
+            return verified() && uid() in get(/databases/$(database)/documents/apps/say/groups/$(group)).data.members;
+          }
+          function goodText() {
+            return request.resource.data.text is string
+              && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 4000;
+          }
+          function touched() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+          allow read: if inGroup();
+          allow create: if inGroup() && goodText()
+            && request.resource.data.from == uid() && request.resource.data.at == request.time
+            && request.resource.data.keys().hasOnly(['from', 'text', 'at']);
+          allow update: if inGroup() && (
+            (resource.data.from == uid() && goodText() && touched().hasOnly(['text', 'edited']))
+            || (touched().hasOnly(['hearts'])
+              && request.resource.data.get('hearts', {}).diff(resource.data.get('hearts', {})).affectedKeys().hasOnly([uid()])));
+          allow delete: if inGroup() && resource.data.from == uid();
+        }
+      }
     }
   }
 }

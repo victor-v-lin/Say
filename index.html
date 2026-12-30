@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Say</title>
-<meta name="claude:search" content="Say is a minimalist chat app for messaging friends one on one. It has a searchable chat list on a warm paper background, plum message bubbles, friend requests, hearts, message editing and a Me tab with light and dark mode. Part of the vLin family of apps.">
+<meta name="claude:search" content="Say is a minimalist chat app for messaging friends one on one or in small groups. It has a searchable chat list on a warm paper background, plum message bubbles, friend requests, hearts, message editing and a Me tab with light and dark mode. Part of the vLin family of apps.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="description" content="A quiet place to message friends. By vLin.">
 <meta name="author" content="vLin">
@@ -253,6 +253,11 @@ button.setting { width: 100%; text-align: left; flex-wrap: nowrap; }
 .sw { width: 50px; height: 30px; border-radius: 99px; background: var(--muted); flex: none; padding: 3px; transition: background .15s; }
 .sw::before { content: ""; display: block; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
 [aria-checked="true"] .sw { background: var(--accent); } [aria-checked="true"] .sw::before { transform: translateX(20px); }
+.from { align-self: flex-start; font-size: .78rem; font-weight: 600; color: var(--muted); margin: 12px 0 -4px 16px; }
+.it > .avatar, .it > .pickbox, .it > .sw { flex: none; } .it .avatar { width: 38px; height: 38px; font-size: .8rem; } .it .round { box-shadow: none; margin-right: -10px; } .it .round svg { color: var(--muted); }
+.pickbox { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; flex: none; }
+.it .pickbox svg { width: 16px; height: 16px; stroke-width: 3; color: var(--on-accent); opacity: 0; }
+[aria-checked="true"] > .pickbox { background: var(--accent); border-color: var(--accent); } .it[aria-checked="true"] > .pickbox svg { opacity: 1; }
 .toast { bottom: calc(max(96px, env(safe-area-inset-bottom)) + var(--kb, 0px)); }
 
 @media (max-width: 799px) { body.open #list { display: none; } body.open #chat { display: flex; } }
@@ -281,7 +286,7 @@ button.setting { width: 100%; text-align: left; flex-wrap: nowrap; }
   <section id="me" class="pane" aria-label="Me" hidden></section>
   <nav class="dock" aria-label="Main">
     <a href="#chats" id="tabChats" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h10a3.500 3.500 0 0 1 3.500 3.500v5A3.500 3.500 0 0 1 17 17h-4l-4.500 3.500V17H7a3.500 3.500 0 0 1-3.500-3.500v-5A3.500 3.500 0 0 1 7 5z"/></svg><span>Chats</span></a>
-    <button class="main" id="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add friend</button>
+    <button class="main" id="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
     <a href="#me" id="tabMe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Me</span></a>
   </nav>
 </main>
@@ -318,7 +323,7 @@ const firebaseConfig = {
 };
 const FB = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const APP_URL = 'https://victor-v-lin.github.io/Say/';
-const VERSION = '1.1';
+const VERSION = '1.2';
 /* ===== vLin shared: the same block in every app. The pictures are the real app icons. ===== */
 const VLIN_APPS = [
   { name: 'Cedar', about: 'Easy Bible stories and the whole Bible', icon: '<rect width="512" height="512" fill="#2C6A4A"/><path fill="#F6E2B3" stroke="#F6E2B3" stroke-width="10" stroke-linejoin="round" d="M256 92l56 76H200zM220 168h72l66 82H154zM196 250h120l78 84H118zM236 334h40v86h-40z"/>' },
@@ -344,6 +349,7 @@ const I = {
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c.7-3.500 3.400-5 7-5s6.300 1.500 7 5', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', edit: 'M5 19l1-4L16.500 4.500l3 3L9 18z', x: 'M6 6l12 12M18 6 6 18',
   off: 'M5 19 19 5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', pin: 'M9 4h6l-.7 6 3.200 3.500h-11L9.700 10zM12 13.500V20', heart: 'M12 20C5 15 3.500 11.500 3.500 9A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 2c0 2.500-1.500 6-8.500 11z',
   next: 'M9 5l7 7-7 7', out: 'M8 16L18 6M9 6h9v9', chev: 'M6 9l6 6 6-6', check: 'M20 6L9 17l-5-5', chat: 'M7 5h10a3.500 3.500 0 0 1 3.500 3.500v5A3.500 3.500 0 0 1 17 17h-4l-4.500 3.500V17H7a3.500 3.500 0 0 1-3.500-3.500v-5A3.500 3.500 0 0 1 7 5z',
+  group: 'M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c.6-3.500 2.800-5 6-5s5.400 1.500 6 5M15.500 4.800a3.500 3.500 0 0 1 0 6.400M17.500 15.300c2 .7 3.100 2.200 3.500 4.700',
   seen: 'M2.500 12.500 7 17 16 7.500M12 16.500l.5.5L21.500 7.500', minus: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c.7-3.500 3.400-5 7-5 1 0 2 .1 2.800.4M16 19h5', mail: 'M4 6h16v12H4zM4 7l8 6 8-6'
 };
 const icon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', I[n]); s.append(p); return s; };
@@ -353,6 +359,7 @@ const ls = { get(k) { try { return localStorage.getItem('say.' + k) } catch { re
 
 /* ---------- state ----------
    chats: pair id -> { id, uid (the friend), state, by, last, seen }
+          group id -> { id, group: true, name, members, state: 'on', by, last, seen }
    people: uid -> { name, email }   priv: { read, pins, receipts } */
 let user = null, fb = null, auth = null, db = null, status = ls.get('in') ? 'loading' : 'out', online = true;
 let chats = new Map(), people = new Map(), priv = {}, altar = [], loaded = false, trouble = '';
@@ -362,13 +369,15 @@ const demo = () => !user;
 const pairId = (a, b) => [a, b].sort().join('__');
 const ms = t => typeof t === 'number' ? t : t?.toMillis?.() || 0;
 const nameOf = id => people.get(id)?.name || people.get(id)?.email || 'Friend';
+const title = c => c.group ? c.name : nameOf(c.uid);
+const friends = () => all().filter(c => c.state === 'on' && !c.group);
 const first = id => nameOf(id).split(' ')[0];
 const myEmail = () => (user?.email || '').toLowerCase();
 const receipts = () => priv.receipts !== false;
 const unread = c => c.state === 'on' && c.last && !c.last.gone && c.last.from !== me() && ms(c.last.at) > (priv.read?.[c.id] || 0);
 
 /* ---------- sample chats, shown before signing in ---------- */
-let demoMsgs = {};
+let groupsOff = false, demoMsgs = {};
 function loadDemo() {
   const ago = m => Date.now() - m * 6e4, p = (uid, name) => people.set(uid, { name, email: name.split(' ')[0].toLowerCase() + '@example.com' });
   chats = new Map(); people = new Map(); demoMsgs = {}; priv = { read: {}, pins: {} }; altar = []; loaded = true;
@@ -381,6 +390,8 @@ function loadDemo() {
   chat('d1', [[1, 1500, 'Made it home. Thank you for dinner, that soup was unreal'], [0, 1494, 'So glad you came! I’ll send you the recipe', { me: true }], [0, 42, 'Trail or coffee on Saturday?'], [1, 38, 'Trail, then coffee'], [0, 6, 'Perfect. 9 at the north lot?']]);
   chat('d2', [[0, 190, 'Did the package show up?'], [1, 184, 'Yep, on the porch this morning', { d2: true }], [1, 183, 'I owe you one']], true);
   chat('d3', [[1, 4400, 'Happy birthday Miriam!'], [0, 4380, 'Thank you!! 🎉']]);
+  const g = [['d2', 100, 'I can drive, room for four'], ['me', 97, 'Sold. I’ll bring snacks'], ['d1', 95, 'Best crew']].map(([from, m, text], i) => ({ id: 'g' + i, from, at: ago(m), text, hearts: {} }));
+  demoMsgs.g1 = g; chats.set('g1', { id: 'g1', group: true, name: 'Saturday hike', members: ['me', 'd1', 'd2'], state: 'on', by: 'me', last: { ...g[2] }, seen: {} }); priv.read.g1 = Date.now();
   priv.read[pairId('me', 'd3')] = Date.now();
   chats.set('d4', { id: 'd4', uid: 'd4', state: 'asked', by: 'd4' });
 }
@@ -390,15 +401,16 @@ const day = t => new Date(t).toDateString();
 const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const date = t => { const d = new Date(t); return d.toLocaleDateString([], d.getFullYear() === new Date().getFullYear() ? { month: 'short', day: 'numeric' } : { year: 'numeric', month: 'short', day: 'numeric' }); };
 const when = t => day(t) === day(Date.now()) ? clock(t) : date(t);
+const mark = c => c.group ? h('span', { className: 'avatar', 'aria-hidden': 'true' }, icon('group')) : face(c.uid);
 const face = (id, cls = '') => h('span', { className: 'avatar ' + cls, 'aria-hidden': 'true', textContent: nameOf(id).split(/\s+/).slice(0, 2).map(w => [...w][0]).join('').toUpperCase() });
 const all = () => [...chats.values()];
 function render() {
-  const q = query.trim().toLowerCase(), out = [], hit = c => !q || (nameOf(c.uid) + '\n' + (c.last?.text || '')).toLowerCase().includes(q);
+  const q = query.trim().toLowerCase(), out = [], hit = c => !q || (title(c) + '\n' + (c.last?.text || '')).toLowerCase().includes(q);
   const asks = all().filter(c => c.state === 'asked' && c.by !== me() && hit(c)), sent = all().filter(c => c.state === 'asked' && c.by === me() && hit(c));
   const on = all().filter(c => c.state === 'on' && hit(c)).sort((a, b) => (ms(b.last?.at) || Infinity) - (ms(a.last?.at) || Infinity));
   const row = c => {
-    const l = c.last, u = unread(c), text = !l ? 'Say hello' : l.gone ? 'Message deleted' : (l.from === me() ? 'You: ' : '') + l.text;
-    const b = h('button', { className: `row${c.id === cur ? ' on' : ''}${u ? ' new' : ''}`, onclick: () => open(c.id) }, face(c.uid), h('span', { className: 'grow' }, h('b', { className: 'clip', textContent: nameOf(c.uid) }), h('span', { className: 'sub clip', textContent: text })), l && h('time', { textContent: when(ms(l.at)) }), u && h('span', { className: 'dot' }, h('span', { className: 'sr', textContent: 'Unread' })));
+    const l = c.last, u = unread(c), text = !l ? 'Say hello' : l.gone ? 'Message deleted' : (l.from === me() ? 'You: ' : c.group ? first(l.from) + ': ' : '') + l.text;
+    const b = h('button', { className: `row${c.id === cur ? ' on' : ''}${u ? ' new' : ''}`, onclick: () => open(c.id) }, mark(c), h('span', { className: 'grow' }, h('b', { className: 'clip', textContent: title(c) }), h('span', { className: 'sub clip', textContent: text })), l && h('time', { textContent: when(ms(l.at)) }), u && h('span', { className: 'dot' }, h('span', { className: 'sr', textContent: 'Unread' })));
     return b;
   };
   const tip = (i, t, x) => h('button', { className: 'row tip', onclick: () => account() }, h('span', { className: 'badge' }, icon(i)), h('span', { className: 'grow' }, h('b', { textContent: t }), h('span', { className: 'sub', textContent: x })), icon('next'));
@@ -436,11 +448,16 @@ function open(id) {
 function close() { if (!cur) return; keepDraft(); stopEdit(); stopMsgs?.(); stopMsgs = null; cur = null; msgs = []; document.body.classList.remove('open'); document.activeElement?.blur?.(); render(); }
 const goBack = () => { if (history.state?.chat && innerWidth < 800) history.back(); else close(); };
 addEventListener('popstate', () => { if (dlg.open) dlg.close(); if (innerWidth < 800) close(); });
-function head() { const c = chat(); if (c) $('who').replaceChildren(face(c.uid), h('b', { className: 'clip', textContent: nameOf(c.uid) })); }
+function head() { const c = chat(); if (c) $('who').replaceChildren(mark(c), h('span', { className: 'grow' }, h('b', { className: 'clip', textContent: title(c) }), c.group && h('span', { className: 'sub', textContent: `${c.members.length} ${c.members.length === 1 ? 'person' : 'people'}`, style: 'display:block;font-size:.8rem;line-height:1.2' }))); }
 function linked(text) { /* text nodes and http links only, never markup */
   return text.split(/(https?:\/\/[^\s<>"]*[^\s<>".,!?;:)\]'’])/g).map((s, i) => i % 2 ? h('a', { href: s, target: '_blank', rel: 'noopener noreferrer', textContent: s, onclick: e => e.stopPropagation() }) : s);
 }
 const emoji = t => t.length < 24 && /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\u200d|\ufe0f|\s)+$/u.test(t);
+function seenText(c, l) {
+  const saw = id => ms(c.seen?.[id]) >= ms(l.at); if (!c.group) return saw(c.uid) ? 'Seen' : 'Sent';
+  const others = c.members.filter(x => x !== me()), n = others.filter(saw).length;
+  return !n ? 'Sent' : n === others.length ? 'Seen by everyone' : `Seen by ${n}`;
+}
 function paint(stick) {
   const c = chat(); if (!c) return;
   const down = page.scrollHeight - page.scrollTop - page.clientHeight, out = [];
@@ -448,14 +465,15 @@ function paint(stick) {
   msgs.forEach((m, i) => {
     const p = msgs[i - 1], n = msgs[i + 1], mine = m.from === me(), t = ms(m.at), near = (a, b) => a && b && a.from === b.from && day(ms(a.at)) === day(ms(b.at)) && Math.abs(ms(b.at) - ms(a.at)) < 3e5;
     if (!p || day(ms(p.at)) !== day(t)) out.push(h('div', { className: 'day', textContent: day(t) === day(Date.now()) ? 'Today' : day(t) === day(Date.now() - 864e5) ? 'Yesterday' : date(t) }));
+    if (c.group && !mine && !near(p, m)) out.push(h('div', { className: 'from', textContent: nameOf(m.from) }));
     const hearts = Object.values(m.hearts || {}).filter(Boolean).length;
     out.push(h('div', { className: `m${mine ? ' me' : ''}${near(p, m) ? ' j' : ''}${near(m, n) ? ' t' : ''}${emoji(m.text) ? ' big' : ''}${m.wait ? ' wait' : ''}${hearts ? ' h' : ''}`, tabIndex: 0, role: 'button', 'aria-label': `${mine ? 'You' : nameOf(m.from)}, ${clock(t)}: ${m.text}${hearts ? '. Hearted' : ''}`,
       onclick: () => { if (!String(getSelection())) msgMenu(m); }, onkeydown: e => { if (e.target === e.currentTarget && e.key === 'Enter') { e.preventDefault(); msgMenu(m); } } },
       ...linked(m.text), hearts ? h('span', { className: 'ht' }, icon('heart'), hearts > 1 && String(hearts)) : null));
   });
-  if (!msgs.length && stopMsgs !== 'wait') out.push(h('div', { className: 'hello' }, face(c.uid), h('b', { textContent: nameOf(c.uid) }), 'Say hello'));
+  if (!msgs.length && stopMsgs !== 'wait') out.push(h('div', { className: 'hello' }, mark(c), h('b', { textContent: title(c) }), 'Say hello'));
   const l = msgs.at(-1);
-  if (l?.from === me()) { const s = l.wait ? 'Sending…' : receipts() && ms(c.seen?.[c.uid]) >= ms(l.at) ? 'Seen' : 'Sent'; out.push(h('div', { className: 'said', textContent: (l.edited ? 'Edited · ' : '') + s })); }
+  if (l?.from === me()) { const s = l.wait ? 'Sending…' : !receipts() ? 'Sent' : seenText(c, l); out.push(h('div', { className: 'said', textContent: (l.edited ? 'Edited · ' : '') + s })); }
   $('msgs').replaceChildren(...out);
   if (stick || down < 80) page.scrollTop = page.scrollHeight; else page.scrollTop = page.scrollHeight - page.clientHeight - down;
 }
@@ -463,10 +481,10 @@ function watch() {
   if (typeof stopMsgs === 'function') stopMsgs(); const id = cur; let fresh = limit === 60;
   if (demo()) { stopMsgs = null; msgs = demoMsgs[id] || []; return paint(true); }
   stopMsgs = 'wait'; const { query: qy, collection, orderBy, limit: lim, onSnapshot } = fb;
-  stopMsgs = onSnapshot(qy(collection(db, 'apps', 'say', 'chats', id, 'messages'), orderBy('at', 'desc'), lim(limit)), { includeMetadataChanges: true }, snap => {
+  stopMsgs = onSnapshot(qy(collection(db, 'apps', 'say', kind(id), id, 'messages'), orderBy('at', 'desc'), lim(limit)), { includeMetadataChanges: true }, snap => {
     if (cur !== id) return;
     const top = msgs.at(-1)?.id;
-    msgs = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }), wait: d.metadata.hasPendingWrites })).reverse();
+    msgs = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }), wait: d.metadata.hasPendingWrites })).reverse(); msgs.forEach(m => meet(m.from));
     hasMore = snap.size === limit; paint(fresh || (msgs.at(-1)?.id !== top && msgs.at(-1)?.from === me())); fresh = false; read();
   }, e => { if (cur === id) problem(e); });
 }
@@ -478,16 +496,17 @@ function read() {
   savePriv({ read: { [c.id]: at } });
   if (receipts()) fb.setDoc(chatRef(c.id), { seen: { [me()]: fb.serverTimestamp() } }, { merge: true }).catch(() => {});
 }
-const chatRef = id => fb.doc(db, 'apps', 'say', 'chats', id), msgRef = (c, id) => fb.doc(db, 'apps', 'say', 'chats', c, 'messages', id);
+const kind = id => chats.get(id)?.group ? 'groups' : 'chats';
+const chatRef = id => fb.doc(db, 'apps', 'say', kind(id), id), msgRef = (c, id) => fb.doc(db, 'apps', 'say', kind(c), c, 'messages', id);
 const savePriv = p => { if (user) fb.setDoc(fb.doc(db, 'apps', 'say', 'users', me()), p, { merge: true }).catch(problem); };
-const MSG = { 'permission-denied': 'That was not allowed. Your friend may have left this chat.', unavailable: 'No connection. Try again.' };
+const MSG = { 'permission-denied': 'That was not allowed. This chat may have ended.', unavailable: 'No connection. Try again.' };
 function problem(e) { console.warn('Say:', e?.code || e); toast(MSG[e?.code] || 'That did not work. Try again.'); }
 
 function send(text) {
   const c = chat(); if (!c || !text) return;
   const last = { from: me(), text: text.slice(0, 200) };
   if (demo()) { const m = { id: 'x' + Date.now(), from: 'me', text, at: Date.now(), hearts: {} }; demoMsgs[cur].push(m); c.last = { ...last, id: m.id, at: m.at }; msgs = demoMsgs[cur]; paint(true); return render(); }
-  const id = fb.doc(fb.collection(db, 'apps', 'say', 'chats', c.id, 'messages')).id, at = fb.serverTimestamp(), b = fb.writeBatch(db), chatId = c.id;
+  const id = fb.doc(fb.collection(db, 'apps', 'say', kind(c.id), c.id, 'messages')).id, at = fb.serverTimestamp(), b = fb.writeBatch(db), chatId = c.id;
   b.set(msgRef(c.id, id), { from: me(), text, at }); b.set(chatRef(c.id), { last: { ...last, id, at } }, { mergeFields: ['last'] });
   b.commit().catch(e => { problem(e); if (cur === chatId && !box.value && !editing) { box.value = text; grow(); } }); /* a refused message goes back in the box */
 }
@@ -551,19 +570,89 @@ function msgMenu(m) {
     !m.wait && act('heart', m.hearts?.[me()] ? 'Remove heart' : 'Heart', '', () => heart(m)),
     act('copy', 'Copy', '', () => copy(m.text, 'Copied')),
     mine && !m.wait && act('edit', 'Edit', '', () => startEdit(m)),
-    mine && act('trash', 'Delete', 'Removes it for both of you', () => remove(m), 'red')),
+    mine && act('trash', 'Delete', chat()?.group ? 'Removes it for everyone' : 'Removes it for both of you', () => remove(m), 'red')),
     note(`${date(t)}, ${clock(t)}${m.edited ? ' · Edited' : ''}`));
 }
+const pinAct = c => { const on = priv.pins?.[c.id]; return act('pin', on ? 'Unpin chat' : 'Pin chat', '', () => { (priv.pins ||= {})[c.id] = !on; savePriv({ pins: { [c.id]: !on } }); render(); }); };
 function chatMenu() {
-  const c = chat(); if (!c) return; const n = nameOf(c.uid), pinned = priv.pins?.[c.id];
+  const c = chat(); if (!c) return; if (c.group) return groupMenu(c); const n = nameOf(c.uid);
   sheet(n, note(people.get(c.uid)?.email || ''), grp(
-    act('pin', pinned ? 'Unpin chat' : 'Pin chat', '', () => { (priv.pins ||= {})[c.id] = !pinned; savePriv({ pins: { [c.id]: !pinned } }); render(); }),
-    it('minus', 'Remove friend', '', () => confirm_(`Remove ${n}?`, 'The chat disappears for both of you. If you become friends again, it comes back.', 'Remove friend', () => drop(c, 'Friend removed')), 'red'),
+    pinAct(c),
+    it('minus', 'Remove friend', '', () => confirm_(`Remove ${n}?`, 'The chat disappears for both of you. If you become friends again, it comes back. Groups you’re both in stay as they are.', 'Remove friend', () => drop(c, 'Friend removed')), 'red'),
     it('off', 'Block', '', () => blockAsk(c), 'red')));
 }
-const blockAsk = c => confirm_(`Block ${nameOf(c.uid)}?`, 'They can’t message you or send you a friend request. You can undo this under Me.', 'Block', () => block(c));
+const blockAsk = c => confirm_(`Block ${nameOf(c.uid)}?`, 'They can’t message you one on one or send you a friend request. You’ll still see each other in groups you’re both in, so leave those if you need to. You can undo this under Me.', 'Block', () => block(c));
 const askMenu = c => sheet(nameOf(c.uid), note('They aren’t told if you decline or block.'), grp(act('x', 'Decline', '', () => drop(c, 'Request declined')), it('off', 'Block', '', () => blockAsk(c), 'red')));
 const sentMenu = c => sheet(nameOf(c.uid), note('They haven’t answered yet.'), grp(act('x', 'Cancel request', '', () => drop(c, 'Request canceled'), 'red')));
+
+/* ---------- groups ----------
+   A group starts with only its creator. People are added one at a time, so the
+   rules can check that each one is a friend of the person adding them. */
+const FULL = 20, groupMsg = e => groupsOff && e?.code === 'permission-denied' ? toast('Groups need the newest Firestore rules.') : problem(e);
+function newSheet() {
+  if ((user && !user.emailVerified) || !friends().length) return friendSheet();
+  sheet('New chat', grp(it('user', 'Add a friend', 'By email or invite link', friendSheet), it('group', 'New group', 'Message several friends together', groupSheet)));
+}
+function picker(list, room) {
+  const on = new Set();
+  const el = grp(...list.map(id => { const b = h('button', { type: 'button', className: 'it', role: 'checkbox', 'aria-checked': 'false', onclick() { on.has(id) ? on.delete(id) : on.size < room ? on.add(id) : toast(`Groups can have up to ${FULL} people.`); b.setAttribute('aria-checked', String(on.has(id))); } }, face(id), h('span', {}, nameOf(id)), h('span', { className: 'pickbox', style: 'flex:none' }, icon('check'))); return b; }));
+  return { el, on };
+}
+const byName = (a, b) => nameOf(a).localeCompare(nameOf(b));
+function groupSheet() {
+  const i = h('input', { maxLength: 60, autocomplete: 'off', enterKeyHint: 'done', required: true }), err = h('p', { className: 'error', role: 'alert' }), b = h('button', { className: 'btn primary wide', textContent: 'Create group' }), pick = picker(friends().map(c => c.uid).sort(byName), FULL - 1);
+  sheet('New group', h('form', { onsubmit: async e => {
+    e.preventDefault(); const name = i.value.trim(); err.textContent = ''; if (!name) return i.focus();
+    if (!pick.on.size) return err.textContent = 'Pick at least one friend.';
+    b.disabled = true;
+    try { const id = await makeGroup(name, [...pick.on]); dlg.close(); tab('chats'); if (chats.has(id)) open(id); }
+    catch (x) { console.warn('Say:', x); err.textContent = groupsOff ? 'Groups need the newest Firestore rules.' : MSG[x.code] || 'That did not work. Try again.'; }
+    b.disabled = false;
+  } }, h('label', { className: 'field' }, 'Group name', i), pick.el, err, b)); i.focus();
+}
+async function makeGroup(name, ids) {
+  if (demo()) { const id = 'g' + Date.now(); chats.set(id, { id, group: true, name, members: ['me', ...ids], state: 'on', by: 'me', seen: {} }); demoMsgs[id] = []; render(); return id; }
+  if (!navigator.onLine) throw { code: 'unavailable' };
+  const ref = fb.doc(fb.collection(db, 'apps', 'say', 'groups'));
+  await fb.setDoc(ref, { name, members: [me()], by: me(), at: fb.serverTimestamp() });
+  await addPeople(ref, ids);
+  if (!chats.has(ref.id)) chats.set(ref.id, { id: ref.id, group: true, name, members: [me(), ...ids], state: 'on', by: me() }); /* open it now; the live copy replaces this */
+  return ref.id;
+}
+async function addPeople(ref, ids) {
+  const missed = [];
+  for (const id of ids) try { await fb.updateDoc(ref, { members: fb.arrayUnion(id) }); } catch (e) { console.warn('Say:', e); missed.push(first(id)); }
+  if (missed.length) toast(`Couldn’t add ${missed.join(', ')}. Try again from the group’s options.`);
+}
+const change = (c, patch, msg) => { if (demo()) { Object.assign(c, patch); render(); head(); if (cur) paint(); return toast(msg); } const p = { ...patch }; if (p.members) p.members = patch.wire; delete p.wire; fb.updateDoc(chatRef(c.id), p).then(() => toast(msg), groupMsg); };
+function groupMenu(c) {
+  const mine = c.by === me(), people_ = [me(), ...c.members.filter(x => x !== me()).sort(byName)];
+  sheet(c.name, grp(...people_.map(id => h('div', { className: 'it' }, id === me() ? h('span', { className: 'avatar', 'aria-hidden': 'true', style: 'flex:none' }, icon('user')) : face(id), h('span', {}, id === me() ? 'You' : nameOf(id), id === c.by && h('small', { textContent: 'Runs the group' })),
+      mine && id !== me() && h('button', { className: 'round', 'aria-label': `Remove ${nameOf(id)}`, onclick: () => confirm_(`Remove ${nameOf(id)}?`, 'They won’t see this group or its messages anymore.', 'Remove', () => change(c, { members: c.members.filter(x => x !== id), ...(demo() ? {} : { wire: fb.arrayRemove(id) }) }, 'Removed from the group')) }, icon('x'))))),
+    grp(it('group', 'Add people', '', () => addSheet(c)), it('edit', 'Rename group', '', () => renameGroup(c)), pinAct(c), it('minus', 'Leave group', '', () => leaveAsk(c), 'red')));
+}
+function addSheet(c) {
+  const list = friends().map(x => x.uid).filter(x => !c.members.includes(x)).sort(byName), pick = picker(list, FULL - c.members.length);
+  if (!list.length) return sheet('Add people', note('All your friends are already here. Add someone as a friend first, then add them to the group.'), h('button', { className: 'btn primary wide', textContent: 'Add a friend', onclick: friendSheet }));
+  const b = h('button', { className: 'btn primary wide', textContent: 'Add to group', onclick: async () => {
+    const ids = [...pick.on]; if (!ids.length) return toast('Pick at least one friend.');
+    if (demo()) { dlg.close(); return change(c, { members: [...c.members, ...ids] }, 'Added to the group'); }
+    b.disabled = true; await addPeople(chatRef(c.id), ids); dlg.close();
+  } });
+  sheet('Add people', note('They’ll be able to read earlier messages in this group.'), pick.el, b);
+}
+function renameGroup(c) {
+  const i = h('input', { value: c.name, maxLength: 60, autocomplete: 'off', required: true });
+  sheet('Rename group', h('form', { onsubmit: e => { e.preventDefault(); const name = i.value.trim(); if (!name) return; dlg.close(); if (name !== c.name) change(c, { name }, 'Group renamed'); } }, h('label', { className: 'field' }, 'Group name', i), h('button', { className: 'btn primary wide', textContent: 'Save' }))); i.focus();
+}
+function leaveAsk(c) {
+  const rest = c.members.filter(x => x !== me());
+  confirm_(`Leave ${c.name}?`, rest.length ? `The others keep the chat and your messages.${c.by === me() ? ` ${nameOf(rest[0])} will run the group.` : ''}` : 'You’re the last one here, so the group will be gone.', 'Leave group', () => {
+    if (demo()) { goBack(); chats.delete(c.id); render(); return toast('You left the group'); }
+    const ref = chatRef(c.id); goBack();
+    (rest.length ? fb.updateDoc(ref, { members: fb.arrayRemove(me()), ...(c.by === me() ? { by: rest[0] } : {}) }) : fb.deleteDoc(ref)).then(() => toast('You left the group'), groupMsg);
+  });
+}
 
 /* ---------- friends ---------- */
 function accept(c) {
@@ -600,7 +689,7 @@ function friendSheet() {
   if (!user) return account(demo() && 'Sign in to add your own friends.');
   if (!user.emailVerified) return account();
   const i = h('input', { type: 'email', autocomplete: 'off', autocapitalize: 'none', enterKeyHint: 'send', required: true }), err = h('p', { className: 'error', role: 'alert' }), b = h('button', { className: 'btn primary wide', textContent: 'Send request' });
-  const known = new Set(all().map(c => c.uid)), more = altar.filter(p => !known.has(p.uid));
+  const known = new Set(all().filter(c => !c.group).map(c => c.uid)), more = altar.filter(p => !known.has(p.uid));
   sheet('Add a friend', h('form', { onsubmit: async e => {
     e.preventDefault(); const email = i.value.trim().toLowerCase(); err.textContent = '';
     if (email === myEmail()) return err.textContent = 'That is your own email.';
@@ -644,7 +733,7 @@ function accountKids() {
   if (status === 'loading') return [h('p', { className: 'sub', textContent: 'Checking your account…' })];
   return [h('p', { className: 'sub', textContent: 'Message your friends on all your devices. The same account works in the other vLin apps.' }), btn('Sign in or create account', () => account(), 'primary')];
 }
-const stats = () => { const on = all().filter(c => c.state === 'on'); return [[on.length, on.length === 1 ? 'Friend' : 'Friends'], [on.filter(unread).length, 'Unread'], [on.filter(c => priv.pins?.[c.id]).length, 'Pinned']].map(([v, l]) => h('div', {}, h('b', { textContent: v }), h('span', { textContent: l }))); };
+const stats = () => { const on = all().filter(c => c.state === 'on'); const n = friends().length; return [[n, n === 1 ? 'Friend' : 'Friends'], [on.filter(unread).length, 'Unread'], [on.filter(c => priv.pins?.[c.id]).length, 'Pinned']].map(([v, l]) => h('div', {}, h('b', { textContent: v }), h('span', { textContent: l }))); };
 function paintAccount() {
   if (!$('account')) return; $('account').replaceChildren(...accountKids()); $('stats').replaceChildren(...stats());
   const n = all().filter(c => c.state === 'blocked' && c.by === me()).length; $('blocked').textContent = n ? `Blocked people (${n})` : 'Blocked people'; $('receipts').setAttribute('aria-checked', String(receipts()));
@@ -657,7 +746,7 @@ function paintMe() {
     lbl('Settings'), h('section', { className: 'card' }, row_('Appearance', seg('theme', ls.get('theme') || 'auto', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], 'Appearance')), row_('Text size', seg('size', ls.get('size') || 'm', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], 'Text size')), sw),
     ...(iphone ? [lbl('Add to your Home Screen'), h('section', { className: 'card' }, note('In Safari, tap Share, then Add to Home Screen. Say opens full screen like an app.'))] : []),
     lbl('More from vLin'), ...VLIN_APPS.map(a => h('a', { className: 'row', target: '_blank', rel: 'noopener', href: a.url }, html(appIcon(a)), h('span', { className: 'grow' }, h('b', { textContent: a.name }), h('span', { className: 'sub', textContent: a.about })), icon('out'))),
-    lbl('Your data'), h('section', { className: 'card stack' }, note('Only you and the friend you’re talking to can open your messages in the app. Signing out removes them from this device.'), PREVIEW ? '' : btn('Save a copy of your chats', exportAll), h('button', { id: 'blocked', className: 'btn wide', onclick: blockedSheet }), btn('Privacy', privacy)),
+    lbl('Your data'), h('section', { className: 'card stack' }, note('Only the people in a chat can open its messages in the app. Signing out removes them from this device.'), PREVIEW ? '' : btn('Save a copy of your chats', exportAll), h('button', { id: 'blocked', className: 'btn wide', onclick: blockedSheet }), btn('Privacy', privacy)),
     h('details', { className: 'card about' }, h('summary', {}, 'About Say', icon('chev')), h('div', { className: 'more stack' }, note('A quiet place to message friends, one conversation at a time.'), note(`Version ${VERSION}.`), btn('Share Say', () => share({ title: 'Say', text: 'Say, a quiet place to message friends.', url: APP_URL }, 'Link copied')))),
     h('p', { className: 'foot' }, html('<svg class="logo" viewBox="0 0 180 180" style="stroke:none" aria-hidden="true"><use href="#logo"/></svg>'), 'Say by vLin, © 2026'));
   paintAccount();
@@ -681,17 +770,17 @@ async function exportAll() {
   try {
     const parts = [];
     for (const c of list) {
-      const rows = demo() ? demoMsgs[c.id] : (await fb.getDocs(fb.query(fb.collection(db, 'apps', 'say', 'chats', c.id, 'messages'), fb.orderBy('at')))).docs.map(d => d.data({ serverTimestamps: 'estimate' }));
-      parts.push(`${nameOf(c.uid)}\n\n` + rows.map(m => `[${new Date(ms(m.at)).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}] ${m.from === me() ? 'You' : nameOf(m.from)}: ${m.text}`).join('\n'));
+      const rows = demo() ? demoMsgs[c.id] : (await fb.getDocs(fb.query(fb.collection(db, 'apps', 'say', kind(c.id), c.id, 'messages'), fb.orderBy('at')))).docs.map(d => d.data({ serverTimestamps: 'estimate' }));
+      parts.push(`${title(c)}\n\n` + rows.map(m => `[${new Date(ms(m.at)).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}] ${m.from === me() ? 'You' : nameOf(m.from)}: ${m.text}`).join('\n'));
     }
     const a = h('a', { href: URL.createObjectURL(new Blob([parts.join('\n\n----------\n\n') + '\n'], { type: 'text/plain' })), download: 'Say chats.txt' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); toast('Chats exported');
   } catch (e) { problem(e); }
 }
 function privacy() {
-  sheet('Privacy', note('Your messages are stored with Google Firebase. Access rules let only you and the friend you’re talking to open them in the app.'),
+  sheet('Privacy', note('Your messages are stored with Google Firebase. Access rules let only the people in a chat open it in the app. Anyone added to a group can read its earlier messages.'),
     note('They are encrypted in transit and on Google’s servers, but not end to end, so vLin could technically reach them while running the service.'),
     note('Say stores your name and email so friends can add you. Someone signed in who already knows your exact email, or has your invite link, can see your name and email. There are no ads and no analytics, and your messages are never sold.'),
-    note('Deleting a message removes it for both people. Removing a friend hides the chat but does not erase it, so delete messages first if you want them gone. Signing out clears chats from this device.'));
+    note('Deleting a message removes it for everyone in the chat. Removing a friend hides the chat but does not erase it, so delete messages first if you want them gone. Signing out clears chats from this device.'));
 }
 const darkQuery = matchMedia('(prefers-color-scheme:dark)');
 function applyLook() {
@@ -763,6 +852,11 @@ async function onUser(u) {
 }
 function stopAll() { stops.forEach(s => s()); stops = []; if (typeof stopMsgs === 'function') stopMsgs(); stopMsgs = null; }
 const publishMe = () => fb.setDoc(personRef(me()), { name: (user.displayName || user.email).slice(0, 60), email: myEmail(), at: fb.serverTimestamp() });
+/* Look up someone's name once. */
+function meet(id) {
+  if (demo() || !id || id === me() || people.has(id)) return; const now = session; people.set(id, {});
+  fb.getDoc(personRef(id)).then(p => { if (now !== session) return; if (p.exists()) people.set(id, p.data()); render(); head(); if (cur) paint(); }, () => people.delete(id));
+}
 function listen() {
   const now = session, ok = () => now === session, { onSnapshot, doc, collection, query: qy, where, getDoc } = fb, uid = me();
   const bad = e => { if (!ok()) return; console.warn('Say:', e); trouble = e.code || 'error'; loaded = true; render(); };
@@ -771,17 +865,24 @@ function listen() {
   publishMe().catch(bad);
   stops.push(onSnapshot(qy(collection(db, 'apps', 'say', 'chats'), where('members', 'array-contains', uid)), { includeMetadataChanges: true }, snap => {
     if (!ok()) return; online = !snap.metadata.fromCache;
-    chats = new Map();
+    chats = new Map(all().filter(c => c.group).map(c => [c.id, c]));
     for (const d of snap.docs) {
       const c = { id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }; if (c.state === 'blocked' && c.by !== uid) continue;
       c.uid = c.members.find(x => x !== uid); chats.set(c.id, c);
-      if (!people.has(c.uid)) { people.set(c.uid, {}); getDoc(personRef(c.uid)).then(p => { if (!ok()) return; if (p.exists()) people.set(c.uid, p.data()); render(); head(); if (cur) paint(); }, () => people.delete(c.uid)); }
+      meet(c.uid);
     }
     if (cur && chats.get(cur)?.state !== 'on') goBack();
-    if (chats.size || online) loaded = true;
+    if (snap.size || online) loaded = true;
     render(); if (cur) { paint(); read(); }
     if (online) useInvite();
   }, bad));
+  stops.push(onSnapshot(qy(collection(db, 'apps', 'say', 'groups'), where('members', 'array-contains', uid)), { includeMetadataChanges: true }, snap => {
+    if (!ok()) return; groupsOff = false;
+    for (const c of all()) if (c.group) chats.delete(c.id);
+    for (const d of snap.docs) { const c = { id: d.id, ...d.data({ serverTimestamps: 'estimate' }), group: true, state: 'on' }; chats.set(c.id, c); c.members.forEach(meet); if (c.last) meet(c.last.from); }
+    if (cur && !chats.has(cur)) goBack();
+    render(); if (cur) { head(); paint(); read(); }
+  }, e => { if (ok()) { console.warn('Say:', e); groupsOff = true; } })); /* older rules have no groups; one-on-one chats still work */
   /* Altar friends become suggestions. If its rules say no, there are just none. */
   fb.getDocs(qy(collection(db, 'friendships'), where('members', 'array-contains', uid))).then(async s => {
     const list = await Promise.all(s.docs.map(d => d.data().members.find(x => x !== uid)).filter(Boolean).map(id => getDoc(personRef(id)).then(p => p.exists() && { uid: id, ...p.data() }, () => null)));
@@ -795,7 +896,7 @@ async function signOut() {
 }
 
 /* ---------- start ---------- */
-$('new').onclick = friendSheet; $('back').onclick = goBack; $('more').onclick = $('who').onclick = chatMenu; $('noEdit').onclick = stopEdit;
+$('new').onclick = newSheet; $('back').onclick = goBack; $('more').onclick = $('who').onclick = chatMenu; $('noEdit').onclick = stopEdit;
 $('q').oninput = e => { query = e.target.value; render(); };
 addEventListener('pagehide', keepDraft);
 document.addEventListener('visibilitychange', () => { if (document.hidden) keepDraft(); else { read(); checkVerified(); } });

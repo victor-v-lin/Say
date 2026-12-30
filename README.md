@@ -11,7 +11,7 @@ Plain HTML, CSS and JavaScript with no build step. Messages are stored in Firest
 1. The config for project `vlin-630d0` is already in `firebaseConfig` in `index.html`.
 2. Authentication > Sign-in method: Google and Email/Password.
 3. Authentication > Settings > Authorized domains: `victor-v-lin.github.io`.
-4. Firestore Database > Rules: add the `match /apps/say { ... }` block from `firestore.rules` to the existing rules. Publishing replaces the whole rule set, so keep the rules other apps rely on.
+4. Firestore Database > Rules: add the `match /apps/say { ... }` block from `firestore.rules` (also on its own in `say-rules.txt`) to the existing rules. Publishing replaces the whole rule set, so keep the rules other apps rely on.
 
 ## Data
 
@@ -19,6 +19,8 @@ Plain HTML, CSS and JavaScript with no build step. Messages are stored in Firest
 - `apps/say/users/{uid}`: private read marks, pins and preferences
 - `apps/say/chats/{uidA__uidB}`: the friendship and the latest message
 - `apps/say/chats/{uidA__uidB}/messages/{id}`: the messages
+- `apps/say/groups/{id}`: a group's name, members and latest message
+- `apps/say/groups/{id}/messages/{id}`: the group's messages
 
 Say shares sign-in and the offline cache with Altar on this address, so keep the Firebase SDK version in `FB` the same as Altar's.
 
