@@ -323,7 +323,7 @@ const firebaseConfig = {
 };
 const FB = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const APP_URL = 'https://victor-v-lin.github.io/Say/';
-const VERSION = '1.2';
+const VERSION = '1.2.1';
 /* ===== vLin shared: the same block in every app. The pictures are the real app icons. ===== */
 const VLIN_APPS = [
   { name: 'Cedar', about: 'Easy Bible stories and the whole Bible', icon: '<rect width="512" height="512" fill="#2C6A4A"/><path fill="#F6E2B3" stroke="#F6E2B3" stroke-width="10" stroke-linejoin="round" d="M256 92l56 76H200zM220 168h72l66 82H154zM196 250h120l78 84H118zM236 334h40v86h-40z"/>' },
@@ -683,6 +683,17 @@ async function ask(uid, p) {
   });
 }
 const personRef = id => fb.doc(db, 'apps', 'say', 'people', id);
+/* One person by exact email. The rules allow no lists, so members can't be browsed. */
+async function findByEmail(email) {
+  if (email.includes('/')) return null;
+  try {
+    const e = await fb.getDoc(fb.doc(db, 'apps', 'say', 'emails', email)); if (!e.exists()) return null;
+    const p = await fb.getDoc(personRef(e.data().uid)); return p.exists() ? p : null;
+  } catch (x) {
+    if (x?.code !== 'permission-denied') throw x; /* the older rules don't know emails yet */
+    return (await fb.getDocs(fb.query(fb.collection(db, 'apps', 'say', 'people'), fb.where('email', '==', email), fb.limit(1)))).docs[0] || null;
+  }
+}
 const inviteLink = () => APP_URL + (user ? '?add=' + me() : '');
 const invite = () => share({ title: 'Say', text: `Message me on Say.`, url: inviteLink() }, 'Invite link copied');
 function friendSheet() {
@@ -695,9 +706,9 @@ function friendSheet() {
     if (email === myEmail()) return err.textContent = 'That is your own email.';
     b.disabled = true;
     try {
-      const s = await fb.getDocs(fb.query(fb.collection(db, 'apps', 'say', 'people'), fb.where('email', '==', email), fb.limit(1)));
-      if (s.empty) err.textContent = s.metadata?.fromCache ? 'No connection. Try again.' : 'No one on Say uses that email yet. Send them your invite link instead.';
-      else { const msg = await ask(s.docs[0].id, s.docs[0].data()); dlg.close(); toast(msg); }
+      const p = await findByEmail(email);
+      if (!p) err.textContent = 'No one on Say uses that email yet. Send them your invite link instead.';
+      else { const msg = await ask(p.id, p.data()); dlg.close(); toast(msg); }
     } catch (x) { console.warn('Say:', x); err.textContent = x.code ? MSG[x.code] || 'That did not work. Try again.' : x.message; }
     b.disabled = false;
   } }, h('label', { className: 'field' }, 'Friend’s email', i), err, b),
@@ -863,6 +874,7 @@ function listen() {
   stops.push(onSnapshot(doc(db, 'apps', 'say', 'users', uid), s => { if (!ok()) return; priv = s.data() || {}; render(); read(); if (cur) paint(); }, bad));
   if (!user.emailVerified) return;
   publishMe().catch(bad);
+  if (!myEmail().includes('/')) fb.setDoc(doc(db, 'apps', 'say', 'emails', myEmail()), { uid }).catch(() => {}); /* how friends find you */
   stops.push(onSnapshot(qy(collection(db, 'apps', 'say', 'chats'), where('members', 'array-contains', uid)), { includeMetadataChanges: true }, snap => {
     if (!ok()) return; online = !snap.metadata.fromCache;
     chats = new Map(all().filter(c => c.group).map(c => [c.id, c]));

@@ -15,7 +15,8 @@ Plain HTML, CSS and JavaScript with no build step. Messages are stored in Firest
 
 ## Data
 
-- `apps/say/people/{uid}`: name and email, so friends can find each other
+- `apps/say/people/{uid}`: name and email, opened by id only
+- `apps/say/emails/{email}`: points an exact email to its person, so friends can find each other without a member list
 - `apps/say/users/{uid}`: private read marks, pins and preferences
 - `apps/say/chats/{uidA__uidB}`: the friendship and the latest message
 - `apps/say/chats/{uidA__uidB}/messages/{id}`: the messages
