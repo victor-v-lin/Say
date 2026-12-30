@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Add this block to the project's existing rules. Do not replace them:
+    // Altar, Write and FirstIndex rely on the rules already there.
+    match /apps/say {
+      function uid() { return request.auth.uid; }
+      function verified() { return request.auth != null && request.auth.token.email_verified == true; }
+
+      // Who is on Say. Looked up one at a time, by id or exact email, never listed.
+      match /people/{person} {
+        allow get: if verified();
+        allow list: if verified() && request.query.limit <= 1;
+        allow create, update: if verified() && uid() == person
+          && request.resource.data.keys().hasOnly(['name', 'email', 'at'])
+          && request.resource.data.email == request.auth.token.email.lower()
+          && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+        allow delete: if request.auth != null && uid() == person;
+      }
+
+      // Read marks, pins and preferences. Private to one person.
+      match /users/{person} {
+        allow read, write: if request.auth != null && uid() == person;
+      }
+
+      // One document per pair of people: the friendship and the chat together.
+      // state: asked (waiting for an answer), on (friends), blocked (by the person in "by").
+      match /chats/{chat} {
+        function was() { return resource.data; }
+        function now() { return request.resource.data; }
+        function changed() { return now().diff(was()).affectedKeys(); }
+
+        function accepting() {
+          return was().state == 'asked' && now().state == 'on' && was().by != uid()
+            && changed().hasOnly(['state']);
+        }
+        function blocking() {
+          return was().state != 'blocked' && now().state == 'blocked' && now().by == uid()
+            && changed().hasOnly(['state', 'by']);
+        }
+        function talking() {
+          return was().state == 'on' && changed().hasOnly(['last', 'seen'])
+            && (!changed().hasAny(['last']) || (now().last.from == uid() && now().last.text.size() <= 200))
+            && now().get('seen', {}).diff(was().get('seen', {})).affectedKeys().hasOnly([uid()]);
+        }
+
+        allow get: if request.auth != null && uid() in chat.split('__');
+        allow list: if request.auth != null && uid() in resource.data.members;
+        allow create: if verified() && uid() in now().members && now().members.size() == 2
+          && now().members[0] < now().members[1]
+          && chat == now().members[0] + '__' + now().members[1]
+          && now().by == uid() && now().state == 'asked'
+          && now().keys().hasOnly(['members', 'by', 'state', 'at']);
+        allow update: if verified() && uid() in was().members && (accepting() || blocking() || talking());
+        allow delete: if request.auth != null && uid() in was().members
+          && (was().state != 'blocked' || was().by == uid());
+
+        match /messages/{message} {
+          function pair() { return get(/databases/$(database)/documents/apps/say/chats/$(chat)).data; }
+          function friends() { return verified() && uid() in pair().members && pair().state == 'on'; }
+          function goodText() {
+            return request.resource.data.text is string
+              && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 4000;
+          }
+          function touched() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+          allow read: if friends();
+          allow create: if friends() && goodText()
+            && request.resource.data.from == uid() && request.resource.data.at == request.time
+            && request.resource.data.keys().hasOnly(['from', 'text', 'at']);
+          allow update: if friends() && (
+            (resource.data.from == uid() && goodText() && touched().hasOnly(['text', 'edited']))
+            || (touched().hasOnly(['hearts'])
+              && request.resource.data.get('hearts', {}).diff(resource.data.get('hearts', {})).affectedKeys().hasOnly([uid()])));
+          allow delete: if friends() && resource.data.from == uid();
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<!-- Say by vLin. Copyright (c) 2026 vLin. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Say</title>
+<meta name="claude:search" content="Say is a minimalist chat app for messaging friends one on one. It has a searchable chat list, plum message bubbles, friend requests, hearts, message editing and a settings sheet with light and dark mode. Part of the vLin family of apps.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="description" content="A quiet place to message friends. By vLin.">
+<meta name="author" content="vLin">
+<meta name="copyright" content="© 2026 vLin. All rights reserved.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Say">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Say">
+<meta property="og:description" content="A quiet place to message friends.">
+<meta property="og:image" content="https://victor-v-lin.github.io/Say/icons/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+/* Set the theme and text size before first paint so there is no flash. */
+(()=>{let t='auto',z='m';try{t=localStorage.getItem('say.theme')||t;z=localStorage.getItem('say.size')||z}catch{}
+const r=document.documentElement,d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme:dark)').matches);
+r.dataset.theme=d?'dark':'light';r.dataset.size=z})()
+</script>
+<style>
+:root{--bg:#fff;--side:#f8f6f8;--fill:#efebef;--line:rgba(60,30,60,.12);--text:#17121a;--muted:#6d6470;--accent:#96308a;--on:#fff;--tint:rgba(150,48,138,.1);--red:#c9182b;--sheet:#fff;color-scheme:light}
+[data-theme=dark]{--bg:#000;--side:#0d0b0e;--fill:#211d23;--line:rgba(205,160,200,.17);--text:#f5f2f5;--muted:#a59ba8;--accent:#f08fe0;--on:#1c0418;--tint:rgba(240,143,224,.15);--red:#ff6b6b;--sheet:#171418;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;font-size:16px}
+[data-size=s]{font-size:14.75px}[data-size=l]{font-size:18.5px}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{color:var(--text);font:1rem/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px;flex:none}
+[hidden]{display:none!important}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--muted);flex:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#app{position:fixed;top:var(--top,0px);left:0;right:0;height:var(--vh,100dvh);display:grid;grid-template-columns:minmax(0,1fr)}
+
+/* list */
+#list{position:relative;display:flex;flex-direction:column;min-height:0;background:var(--side);padding-top:env(safe-area-inset-top)}
+#list header{display:flex;align-items:center;padding:8px 8px 0 16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;font-size:1.25rem;letter-spacing:-.02em;flex:1}
+.brand svg{width:30px;height:30px;border-radius:8px;stroke-width:20}
+#q{margin:8px 16px 10px;height:40px;flex:none;padding:0 14px;border-radius:12px;background:var(--fill);font-size:max(16px,1rem);-webkit-appearance:none;outline-offset:-2px}
+#q::placeholder,#msg::placeholder,.inp::placeholder{color:var(--muted);opacity:1}
+#rows{flex:1;overflow-y:auto;padding:0 8px 110px;overscroll-behavior:contain}
+#rows h2{font-size:.8125rem;font-weight:600;color:var(--muted);padding:12px 10px 4px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 12px;border-radius:14px}
+.row .g{flex:1;min-width:0}
+.row b,.row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row b{font-weight:600}.row small{font-size:.875rem;color:var(--muted)}
+.row time{font-size:.8125rem;color:var(--muted);flex:none;align-self:flex-start;padding-top:3px}
+.row.new b{font-weight:750}.row.new small{color:var(--text);font-weight:550}
+.row .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--accent);font-weight:650;font-size:1rem;flex:none}
+.av.s{width:34px;height:34px;font-size:.8125rem}
+.mini{min-height:44px;padding:0 14px;border-radius:12px;background:var(--accent);color:var(--on);font-size:.875rem;font-weight:600;flex:none}
+.tip{display:flex;align-items:center;gap:12px;width:calc(100% - 8px);margin:0 4px 8px;padding:12px 14px;border-radius:16px;background:var(--tint);text-align:left}
+.tip svg{color:var(--accent)}.tip small{display:block;color:var(--muted);font-size:.8125rem}
+.empty{padding:22vh 24px 0;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--text);font-size:1.125rem;margin-bottom:4px}
+#status{position:absolute;left:0;bottom:0;min-height:44px;padding:0 20px;margin-bottom:max(14px,env(safe-area-inset-bottom));font-size:.8125rem;color:var(--muted);max-width:calc(100% - 90px);text-align:left}
+#list::after{content:"";position:absolute;inset:auto 0 0;height:100px;background:linear-gradient(transparent,var(--side) 65%);pointer-events:none}
+#status,#new{z-index:1}
+#new{position:absolute;right:18px;bottom:max(18px,env(safe-area-inset-bottom));width:58px;height:58px;border-radius:20px;background:var(--accent);color:var(--on);display:grid;place-items:center;box-shadow:0 6px 20px rgba(60,10,55,.28)}
+#new:active,#send:active{transform:scale(.95)}
+
+/* chat */
+#chat{display:none;flex-direction:column;min-height:0;min-width:0;background:var(--bg);padding-top:env(safe-area-inset-top)}
+#chat header{display:flex;align-items:center;gap:4px;padding:4px 8px;min-height:56px;border-bottom:1px solid var(--line)}
+#who{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:44px;text-align:left}
+#who b{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#page{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px}
+#msgs{max-width:720px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:flex-end}
+.day{align-self:center;font-size:.8125rem;color:var(--muted);padding:16px 0 8px}
+.more{align-self:center;min-height:44px;padding:0 16px;color:var(--accent);font-size:.875rem;font-weight:600}
+.m{position:relative;max-width:min(80%,520px);align-self:flex-start;background:var(--fill);border-radius:20px;padding:8px 14px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer}
+.m.j{margin-top:3px}
+.m.me{align-self:flex-end;background:var(--accent);color:var(--on)}
+.m:not(.me):not(.t){border-bottom-left-radius:7px}.m.me:not(.t){border-bottom-right-radius:7px}
+.m a{color:inherit;text-underline-offset:2px}
+.m.big{background:none;font-size:2.6rem;line-height:1.15;padding:4px 2px}
+.m.wait{opacity:.6}
+.m.h{margin-bottom:14px}
+.ht{position:absolute;bottom:-13px;right:8px;display:flex;gap:3px;align-items:center;padding:3px 7px;border-radius:99px;background:var(--sheet);border:1px solid var(--line);color:var(--accent);font-size:.75rem;line-height:1}
+.ht svg{width:13px;height:13px;fill:currentColor}
+.foot{align-self:flex-end;font-size:.75rem;color:var(--muted);padding:4px 6px 0}
+.hello{margin:auto;text-align:center;color:var(--muted);padding:24px}
+.hello .av{margin:0 auto 12px;width:64px;height:64px;font-size:1.4rem}
+.hello b{display:block;color:var(--text);font-size:1.125rem}
+#editing{display:flex;align-items:center;font-size:.875rem;color:var(--muted);padding:0 8px 0 22px;border-top:1px solid var(--line)}
+#editing span{flex:1}
+#form{display:flex;align-items:flex-end;gap:8px;padding:8px 12px max(10px,env(safe-area-inset-bottom));max-width:748px;width:100%;margin:0 auto}
+.kb #form{padding-bottom:8px}
+#msg{flex:1;min-width:0;min-height:44px;max-height:148px;resize:none;border-radius:22px;background:var(--fill);padding:10px 16px;font-size:max(16px,1rem);line-height:24px;outline-offset:-2px;caret-color:var(--accent)}
+#send{width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--on);display:grid;place-items:center;flex:none}
+#send:disabled{background:var(--fill);color:var(--muted);opacity:1}
+#none{display:none}
+
+/* sheets */
+dialog{margin:auto auto 0;bottom:var(--kb,0px);width:100%;max-width:100%;max-height:calc(var(--vh,100dvh)*.9);border:0;border-radius:24px 24px 0 0;background:var(--sheet);color:var(--text);padding:8px 16px calc(env(safe-area-inset-bottom) + 20px);overflow-y:auto;outline:0}
+dialog::backdrop{background:rgba(14,5,14,.45)}
+dialog[open]{animation:up .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(28px);opacity:0}}
+.sh{display:flex;align-items:center;justify-content:space-between;min-height:48px}
+.sh h2{font-size:1.1875rem;letter-spacing:-.01em;min-width:0;overflow-wrap:anywhere}
+.grp{background:var(--fill);border-radius:16px;margin-bottom:14px;overflow:hidden}
+.it{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:9px 14px;text-align:left;text-decoration:none;color:inherit;outline-offset:-2px}
+.it+.it{border-top:1px solid var(--line)}
+.it>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.it small,.note{display:block;font-size:.8125rem;color:var(--muted)}
+.it svg{color:var(--accent)}
+.it.red,.it.red svg{color:var(--red)}
+.sw{width:48px;height:29px;border-radius:99px;background:var(--muted);flex:none;padding:3px;transition:background .15s}
+.sw::before{content:"";display:block;width:23px;height:23px;border-radius:50%;background:#fff;transition:transform .15s}
+[aria-checked=true] .sw{background:var(--accent)}[aria-checked=true] .sw::before{transform:translateX(19px)}
+.lbl{font-size:.8125rem;font-weight:600;color:var(--muted);margin:0 4px 6px}
+.note{margin:0 4px 14px}
+.quote{margin:0 4px 14px;max-height:5.8em;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;margin-bottom:14px}
+.seg button{flex:1;min-height:40px;border-radius:10px;font-size:.875rem;font-weight:600}
+.seg [aria-pressed=true]{background:var(--sheet);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.btn{display:block;width:100%;min-height:50px;border-radius:14px;background:var(--accent);color:var(--on);font-weight:600;margin-bottom:8px}
+.btn.plain{background:var(--fill);color:var(--text)}
+.btn.red{background:var(--red);color:#fff}[data-theme=dark] .btn.red{color:#1a0000}
+.link{display:block;width:100%;min-height:44px;color:var(--accent);font-size:.875rem;font-weight:600}
+.inp{width:100%;height:50px;border-radius:14px;background:var(--fill);padding:0 14px;margin-bottom:10px;font-size:max(16px,1rem);outline-offset:-2px}
+.err{color:var(--red);font-size:.875rem;margin:0 4px 10px}.err:empty{display:none}
+.legal{text-align:center;font-size:.8125rem;color:var(--muted);padding-top:4px}
+#toast{position:fixed;z-index:9;left:50%;bottom:calc(max(90px,env(safe-area-inset-bottom)) + var(--kb,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);border-radius:14px;padding:8px 16px;min-height:44px;display:flex;align-items:center;font-size:.875rem;width:max-content;max-width:calc(100vw - 32px)}
+
+@media(max-width:799px){body.open #list{display:none}body.open #chat{display:flex}}
+@media(min-width:800px){
+#app{grid-template-columns:330px minmax(0,1fr)}
+#list{border-right:1px solid var(--line)}
+#chat{display:flex}#back{display:none}#who{padding-left:12px}
+.row.on{background:var(--tint)}
+@media(hover:hover){.row:not(.on):hover,.ib:hover{background:var(--fill)}}
+dialog{margin:auto;bottom:0;max-width:430px;border-radius:24px;padding-bottom:20px}
+body:not(.open) #chat>:not(#none){display:none}
+body:not(.open) #none{display:grid;place-items:center;flex:1;color:var(--muted)}
+}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg hidden><defs>
+<symbol id="logo" viewBox="0 0 180 180"><rect width="180" height="180" fill="#0b0b0d" stroke="none"/><path d="M127 58C113 38 57 36 56 66 55 83 72 87 90 90" stroke="#8a3a80"/><path d="M90 90C108 93 125 97 124 114 123 144 67 142 53 122" stroke="#f08fe0"/></symbol>
+</defs></svg>
+<div id="app">
+<section id="list" aria-label="Chats">
+  <header><div class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>Say</div>
+  <button class="ib" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button></header>
+  <input id="q" type="search" placeholder="Search" aria-label="Search chats" autocomplete="off">
+  <div id="rows"></div>
+  <button id="status"></button>
+  <button id="new" aria-label="Add a friend"><svg viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M12 5v14M5 12h14" stroke-width="2.2"/></svg></button>
+</section>
+<section id="chat" aria-label="Chat">
+  <header>
+    <button class="ib" id="back" aria-label="Back to chats"><svg viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></svg></button>
+    <button id="who"></button>
+    <button class="ib" id="more" aria-label="Chat options"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg></button>
+  </header>
+  <div id="page"><div id="msgs" role="log" aria-label="Messages"></div></div>
+  <div id="editing" hidden><span>Editing message</span><button class="ib" id="noEdit" aria-label="Cancel editing"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <form id="form"><textarea id="msg" rows="1" maxlength="4000" placeholder="Message" aria-label="Message"></textarea>
+  <button id="send" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" stroke-width="2.2"/></svg></button></form>
+  <div id="none">Pick a chat, or add a friend.</div>
+</section>
+</div>
+<dialog id="dlg" tabindex="-1"></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script type="module">
+/* ---------------------------------------------------------------
+   FIREBASE: web config for the shared vLin project. These values are
+   public by design; firestore.rules is what protects the messages.
+   Keep FB on the same version as Altar: both apps share one offline
+   cache on this address.
+---------------------------------------------------------------- */
+const firebaseConfig = {
+  apiKey: "AIzaSyD_CiPknKkEIpnDzDlQUPzX5N9OeJQyClY",
+  authDomain: "vlin-630d0.firebaseapp.com",
+  projectId: "vlin-630d0",
+  storageBucket: "vlin-630d0.firebasestorage.app",
+  messagingSenderId: "601965684490",
+  appId: "1:601965684490:web:811f86bbbf9bd9a09ebcf3"
+};
+const FB = 'https://www.gstatic.com/firebasejs/13.5.1/';
+const APP_URL = 'https://victor-v-lin.github.io/Say/';
+const VERSION = '1.0';
+const FAMILY = [
+  ['Altar', 'Pray with friends and family'], ['Cedar', 'Easy Bible stories and the whole Bible'], ['Deeper', 'Conversation starters that go deeper'],
+  ['Write', 'A quiet, fast place for your notes'], ['FirstIndex', 'Learn investing from the very beginning']];
+/* Inside a Claude artifact there is no network, so only the sample chats work. */
+const PREVIEW = /claude/.test(location.hostname);
+
+const $ = id => document.getElementById(id);
+const h = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k in e ? e[k] = v : e.setAttribute(k, v);
+  e.append(...kids.flat().filter(k => k != null && k !== false && k !== '')); return e;
+};
+const I = {
+  share: 'M12 15V4M8 7.500 12 3.500l4 4M5 12v7h14v-7', trash: 'M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13', copy: 'M9 9h11v11H9zM15 9V4H4v11h5', down: 'M12 4v11M8 11.500l4 4 4-4M5 20h14',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c.7-3.500 3.400-5 7-5s6.300 1.500 7 5', lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3', edit: 'M5 19l1-4L16.500 4.500l3 3L9 18z', x: 'M6 6l12 12M18 6 6 18',
+  off: 'M5 19 19 5M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', pin: 'M9 4h6l-.7 6 3.200 3.500h-11L9.700 10zM12 13.500V20', heart: 'M12 20C5 15 3.500 11.500 3.500 9A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8.500 2c0 2.500-1.500 6-8.500 11z',
+  seen: 'M2.500 12.500 7 17 16 7.500M12 16.500l.5.5L21.500 7.500', minus: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c.7-3.500 3.400-5 7-5 1 0 2 .1 2.800.4M16 19h5', mail: 'M4 6h16v12H4zM4 7l8 6 8-6'
+};
+const icon = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS(s.namespaceURI, 'path'); p.setAttribute('d', I[n]); s.append(p); return s; };
+const ls = { get(k) { try { return localStorage.getItem('say.' + k) } catch { return null } }, set(k, v) { try { v == null ? localStorage.removeItem('say.' + k) : localStorage.setItem('say.' + k, v) } catch {} } };
+
+/* ---------- state ----------
+   chats: pair id -> { id, uid (the friend), state, by, last, seen }
+   people: uid -> { name, email }   priv: { read, pins, receipts } */
+let user = null, fb = null, auth = null, db = null, status = ls.get('in') ? 'loading' : 'out', online = true;
+let chats = new Map(), people = new Map(), priv = {}, altar = [], loaded = false, trouble = '';
+let cur = null, msgs = [], limit = 60, hasMore = false, editing = null, query = '', stops = [], stopMsgs = null, session = 0;
+const me = () => user ? user.uid : 'me';
+const demo = () => !user;
+const pairId = (a, b) => [a, b].sort().join('__');
+const ms = t => typeof t === 'number' ? t : t?.toMillis?.() || 0;
+const nameOf = id => people.get(id)?.name || people.get(id)?.email || 'Friend';
+const first = id => nameOf(id).split(' ')[0];
+const myEmail = () => (user?.email || '').toLowerCase();
+const receipts = () => priv.receipts !== false;
+const unread = c => c.state === 'on' && c.last && !c.last.gone && c.last.from !== me() && ms(c.last.at) > (priv.read?.[c.id] || 0);
+
+/* ---------- sample chats, shown before signing in ---------- */
+let demoMsgs = {};
+function loadDemo() {
+  const ago = m => Date.now() - m * 6e4, p = (uid, name) => people.set(uid, { name, email: name.split(' ')[0].toLowerCase() + '@example.com' });
+  chats = new Map(); people = new Map(); demoMsgs = {}; priv = { read: {}, pins: {} }; altar = []; loaded = true;
+  p('d1', 'Hannah Brooks'); p('d2', 'Daniel Kim'); p('d3', 'Miriam Alvarez'); p('d4', 'Owen Park');
+  const chat = (uid, list, seen) => {
+    const id = pairId('me', uid), rows = list.map(([from, m, text, hearts], i) => ({ id: uid + i, from: from ? 'me' : uid, at: ago(m), text, hearts: hearts || {} }));
+    demoMsgs[id] = rows; const l = rows.at(-1);
+    chats.set(id, { id, uid, state: 'on', by: 'me', last: { id: l.id, from: l.from, text: l.text, at: l.at }, seen: { [uid]: seen ? Date.now() : ago(200) } });
+  };
+  chat('d1', [[1, 1500, 'Made it home. Thank you for dinner, that soup was unreal'], [0, 1494, 'So glad you came! I’ll send you the recipe', { me: true }], [0, 42, 'Trail or coffee on Saturday?'], [1, 38, 'Trail, then coffee'], [0, 6, 'Perfect. 9 at the north lot?']]);
+  chat('d2', [[0, 190, 'Did the package show up?'], [1, 184, 'Yep, on the porch this morning', { d2: true }], [1, 183, 'I owe you one']], true);
+  chat('d3', [[1, 4400, 'Happy birthday Miriam!'], [0, 4380, 'Thank you!! 🎉']]);
+  priv.read[pairId('me', 'd3')] = Date.now();
+  chats.set('d4', { id: 'd4', uid: 'd4', state: 'asked', by: 'd4' });
+}
+
+/* ---------- list ---------- */
+const day = t => new Date(t).toDateString();
+const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const date = t => { const d = new Date(t); return d.toLocaleDateString([], d.getFullYear() === new Date().getFullYear() ? { month: 'short', day: 'numeric' } : { year: 'numeric', month: 'short', day: 'numeric' }); };
+const when = t => day(t) === day(Date.now()) ? clock(t) : date(t);
+const face = (id, cls = '') => h('span', { className: 'av ' + cls, 'aria-hidden': 'true', textContent: nameOf(id).split(/\s+/).slice(0, 2).map(w => [...w][0]).join('').toUpperCase() });
+const all = () => [...chats.values()];
+function render() {
+  const q = query.trim().toLowerCase(), out = [], hit = c => !q || (nameOf(c.uid) + '\n' + (c.last?.text || '')).toLowerCase().includes(q);
+  const asks = all().filter(c => c.state === 'asked' && c.by !== me() && hit(c)), sent = all().filter(c => c.state === 'asked' && c.by === me() && hit(c));
+  const on = all().filter(c => c.state === 'on' && hit(c)).sort((a, b) => (ms(b.last?.at) || Infinity) - (ms(a.last?.at) || Infinity));
+  const row = c => {
+    const l = c.last, u = unread(c), text = !l ? 'Say hello' : l.gone ? 'Message deleted' : (l.from === me() ? 'You: ' : '') + l.text;
+    const b = h('button', { className: `row${c.id === cur ? ' on' : ''}${u ? ' new' : ''}`, onclick: () => open(c.id) }, face(c.uid), h('span', { className: 'g' }, h('b', { textContent: nameOf(c.uid) }), h('small', { textContent: text })), l && h('time', { textContent: when(ms(l.at)) }), u && h('span', { className: 'dot' }, h('span', { className: 'sr', textContent: 'Unread' })));
+    return b;
+  };
+  if (status === 'out' || status === 'offline') out.push(h('button', { className: 'tip', onclick: () => account() }, icon('user'), h('span', {}, h('b', { textContent: 'These are sample chats' }), h('small', { textContent: 'Sign in to message your own friends' }))));
+  if (user && !user.emailVerified) out.push(h('button', { className: 'tip', onclick: () => account() }, icon('mail'), h('span', {}, h('b', { textContent: 'Confirm your email' }), h('small', { textContent: 'Then you can add and message friends' }))));
+  if (asks.length) out.push(h('h2', { textContent: 'Friend requests' }), ...asks.map(c => h('div', { className: 'row' }, face(c.uid), h('span', { className: 'g' }, h('b', { textContent: nameOf(c.uid) }), h('small', { textContent: people.get(c.uid)?.email || '' })), h('button', { className: 'ib', 'aria-label': `Options for ${nameOf(c.uid)}’s request`, onclick: () => askMenu(c) }, icon('x')), h('button', { className: 'mini', textContent: 'Accept', onclick: () => accept(c) }))));
+  const pins = on.filter(c => priv.pins?.[c.id]), rest = on.filter(c => !priv.pins?.[c.id]);
+  if (pins.length) out.push(h('h2', { textContent: 'Pinned' }), ...pins.map(row));
+  if (rest.length && (pins.length || asks.length)) out.push(h('h2', { textContent: 'Chats' }));
+  out.push(...rest.map(row));
+  if (sent.length) out.push(h('h2', { textContent: 'Waiting for an answer' }), ...sent.map(c => h('button', { className: 'row', onclick: () => sentMenu(c) }, face(c.uid), h('span', { className: 'g' }, h('b', { textContent: nameOf(c.uid) }), h('small', { textContent: 'Request sent' })))));
+  if (status === 'loading' || (user?.emailVerified && !loaded)) out.push(h('div', { className: 'empty', textContent: 'Loading…' }));
+  else if (!on.length && !asks.length && !sent.length) out.push(h('div', { className: 'empty' }, h('b', { textContent: q ? 'No matches' : 'No chats yet' }), q ? 'Try a different name.' : 'Tap + to add a friend.'));
+  $('rows').replaceChildren(...out);
+  $('status').textContent = statusText(); const s = $('syncLine'); if (s) s.textContent = statusText();
+  const n = user ? all().filter(unread).length + asks.length : 0;
+  document.title = n ? `(${n}) Say` : 'Say';
+  try { n ? navigator.setAppBadge?.(n)?.catch(() => {}) : navigator.clearAppBadge?.()?.catch(() => {}); } catch {}
+}
+const statusText = () => status === 'loading' ? 'Connecting…' : status === 'offline' ? 'Offline' : status === 'out' ? 'Not signed in' : trouble === 'permission-denied' ? 'Blocked. Check Firestore rules' : !online ? 'Offline. Messages send later' : trouble ? 'Trouble connecting' : 'Connected';
+
+/* ---------- chat ---------- */
+const box = $('msg'), page = $('page'), chat = () => chats.get(cur);
+const drafts = { get: () => { try { return JSON.parse(ls.get('drafts')) || {} } catch { return {} } }, set(id, t) { const d = this.get(); t ? d[id] = t : delete d[id]; ls.set('drafts', JSON.stringify(d)); } };
+const keepDraft = () => { if (cur && !editing && user) drafts.set(cur, box.value.trim() ? box.value : ''); };
+const grow = () => { box.style.height = 'auto'; box.style.height = Math.min(148, box.scrollHeight) + 'px'; $('send').disabled = !box.value.trim(); };
+function open(id) {
+  if (cur === id) return; keepDraft(); stopEdit();
+  const was = document.body.classList.contains('open');
+  cur = id; msgs = []; limit = 60; hasMore = false; document.body.classList.add('open');
+  if (!was) try { history.pushState({ chat: 1 }, ''); } catch {}
+  box.value = user ? drafts.get()[id] || '' : ''; grow(); head(); $('msgs').replaceChildren(); watch(); read(); render();
+  if (matchMedia('(pointer:fine)').matches) box.focus();
+}
+function close() { if (!cur) return; keepDraft(); stopEdit(); stopMsgs?.(); stopMsgs = null; cur = null; msgs = []; document.body.classList.remove('open'); document.activeElement?.blur?.(); render(); }
+const goBack = () => { if (history.state?.chat && innerWidth < 800) history.back(); else close(); };
+addEventListener('popstate', () => { if (dlg.open) dlg.close(); if (innerWidth < 800) close(); });
+function head() { const c = chat(); if (c) $('who').replaceChildren(face(c.uid, 's'), h('b', { textContent: nameOf(c.uid) })); }
+function linked(text) { /* text nodes and http links only, never markup */
+  return text.split(/(https?:\/\/[^\s<>"]*[^\s<>".,!?;:)\]'’])/g).map((s, i) => i % 2 ? h('a', { href: s, target: '_blank', rel: 'noopener noreferrer', textContent: s, onclick: e => e.stopPropagation() }) : s);
+}
+const emoji = t => t.length < 24 && /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\u200d|\ufe0f|\s)+$/u.test(t);
+function paint(stick) {
+  const c = chat(); if (!c) return;
+  const down = page.scrollHeight - page.scrollTop - page.clientHeight, out = [];
+  if (hasMore) out.push(h('button', { className: 'more', textContent: 'Earlier messages', onclick: () => { limit += 60; watch(); } }));
+  msgs.forEach((m, i) => {
+    const p = msgs[i - 1], n = msgs[i + 1], mine = m.from === me(), t = ms(m.at), near = (a, b) => a && b && a.from === b.from && day(ms(a.at)) === day(ms(b.at)) && Math.abs(ms(b.at) - ms(a.at)) < 3e5;
+    if (!p || day(ms(p.at)) !== day(t)) out.push(h('div', { className: 'day', textContent: day(t) === day(Date.now()) ? 'Today' : day(t) === day(Date.now() - 864e5) ? 'Yesterday' : date(t) }));
+    const hearts = Object.values(m.hearts || {}).filter(Boolean).length;
+    out.push(h('div', { className: `m${mine ? ' me' : ''}${near(p, m) ? ' j' : ''}${near(m, n) ? ' t' : ''}${emoji(m.text) ? ' big' : ''}${m.wait ? ' wait' : ''}${hearts ? ' h' : ''}`, tabIndex: 0, role: 'button', 'aria-label': `${mine ? 'You' : nameOf(m.from)}, ${clock(t)}: ${m.text}${hearts ? '. Hearted' : ''}`,
+      onclick: () => { if (!String(getSelection())) msgMenu(m); }, onkeydown: e => { if (e.target === e.currentTarget && e.key === 'Enter') { e.preventDefault(); msgMenu(m); } } },
+      ...linked(m.text), hearts ? h('span', { className: 'ht' }, icon('heart'), hearts > 1 && String(hearts)) : null));
+  });
+  if (!msgs.length && stopMsgs !== 'wait') out.push(h('div', { className: 'hello' }, face(c.uid), h('b', { textContent: nameOf(c.uid) }), 'Say hello'));
+  const l = msgs.at(-1);
+  if (l?.from === me()) { const s = l.wait ? 'Sending…' : receipts() && ms(c.seen?.[c.uid]) >= ms(l.at) ? 'Seen' : 'Sent'; out.push(h('div', { className: 'foot', textContent: (l.edited ? 'Edited · ' : '') + s })); }
+  $('msgs').replaceChildren(...out);
+  if (stick || down < 80) page.scrollTop = page.scrollHeight; else page.scrollTop = page.scrollHeight - page.clientHeight - down;
+}
+function watch() {
+  if (typeof stopMsgs === 'function') stopMsgs(); const id = cur; let fresh = limit === 60;
+  if (demo()) { stopMsgs = null; msgs = demoMsgs[id] || []; return paint(true); }
+  stopMsgs = 'wait'; const { query: qy, collection, orderBy, limit: lim, onSnapshot } = fb;
+  stopMsgs = onSnapshot(qy(collection(db, 'apps', 'say', 'chats', id, 'messages'), orderBy('at', 'desc'), lim(limit)), { includeMetadataChanges: true }, snap => {
+    if (cur !== id) return;
+    const top = msgs.at(-1)?.id;
+    msgs = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }), wait: d.metadata.hasPendingWrites })).reverse();
+    hasMore = snap.size === limit; paint(fresh || (msgs.at(-1)?.id !== top && msgs.at(-1)?.from === me())); fresh = false; read();
+  }, e => { if (cur === id) problem(e); });
+}
+/* Mark as read only while the chat is really on screen. */
+function read() {
+  const c = chat(); if (!c?.last || document.hidden || !unread(c)) return;
+  const at = ms(c.last.at); (priv.read ||= {})[c.id] = at; render();
+  if (demo()) return;
+  savePriv({ read: { [c.id]: at } });
+  if (receipts()) fb.setDoc(chatRef(c.id), { seen: { [me()]: fb.serverTimestamp() } }, { merge: true }).catch(() => {});
+}
+const chatRef = id => fb.doc(db, 'apps', 'say', 'chats', id), msgRef = (c, id) => fb.doc(db, 'apps', 'say', 'chats', c, 'messages', id);
+const savePriv = p => { if (user) fb.setDoc(fb.doc(db, 'apps', 'say', 'users', me()), p, { merge: true }).catch(problem); };
+const MSG = { 'permission-denied': 'That was not allowed. Your friend may have left this chat.', unavailable: 'No connection. Try again.' };
+function problem(e) { console.warn('Say:', e?.code || e); toast(MSG[e?.code] || 'That did not work. Try again.'); }
+
+function send(text) {
+  const c = chat(); if (!c || !text) return;
+  const last = { from: me(), text: text.slice(0, 200) };
+  if (demo()) { const m = { id: 'x' + Date.now(), from: 'me', text, at: Date.now(), hearts: {} }; demoMsgs[cur].push(m); c.last = { ...last, id: m.id, at: m.at }; msgs = demoMsgs[cur]; paint(true); return render(); }
+  const id = fb.doc(fb.collection(db, 'apps', 'say', 'chats', c.id, 'messages')).id, at = fb.serverTimestamp(), b = fb.writeBatch(db), chatId = c.id;
+  b.set(msgRef(c.id, id), { from: me(), text, at }); b.set(chatRef(c.id), { last: { ...last, id, at } }, { mergeFields: ['last'] });
+  b.commit().catch(e => { problem(e); if (cur === chatId && !box.value && !editing) { box.value = text; grow(); } }); /* a refused message goes back in the box */
+}
+function saveEdit(m, text) {
+  if (text === m.text) return; const c = chat(), isLast = c.last?.id === m.id;
+  if (demo()) { m.text = text; m.edited = true; if (isLast) c.last.text = text; paint(); return render(); }
+  const b = fb.writeBatch(db); b.update(msgRef(c.id, m.id), { text, edited: true });
+  if (isLast) b.set(chatRef(c.id), { last: { ...c.last, text: text.slice(0, 200) } }, { mergeFields: ['last'] });
+  b.commit().catch(problem);
+}
+function remove(m) {
+  const c = chat(), isLast = c.last?.id === m.id, last = { ...c.last, text: '', gone: true }; if (editing === m) stopEdit();
+  if (demo()) { demoMsgs[c.id] = msgs = msgs.filter(x => x !== m); if (isLast) c.last = last; paint(); return render(); }
+  const b = fb.writeBatch(db); b.delete(msgRef(c.id, m.id)); if (isLast) b.set(chatRef(c.id), { last }, { mergeFields: ['last'] });
+  b.commit().catch(problem);
+}
+function heart(m) {
+  const on = !m.hearts?.[me()];
+  if (demo()) { m.hearts = { ...m.hearts, me: on }; return paint(); }
+  fb.setDoc(msgRef(cur, m.id), { hearts: { [me()]: on } }, { merge: true }).catch(problem);
+}
+function startEdit(m) { keepDraft(); editing = m; $('editing').hidden = false; box.value = m.text; grow(); box.focus(); }
+function stopEdit() { if (!editing) return; editing = null; $('editing').hidden = true; box.value = user && cur ? drafts.get()[cur] || '' : ''; grow(); }
+$('form').onsubmit = e => {
+  e.preventDefault(); const t = box.value.trim(); if (!t || !cur) return;
+  if (editing) { const m = editing; stopEdit(); saveEdit(m, t); } else { box.value = ''; drafts.set(cur, ''); grow(); send(t); }
+  box.focus();
+};
+box.oninput = grow;
+box.onkeydown = e => {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('form').requestSubmit(); }
+  else if (e.key === 'Escape' && editing) stopEdit();
+  else if (e.key === 'ArrowUp' && !box.value) { const m = msgs.findLast(x => x.from === me()); if (m) { e.preventDefault(); startEdit(m); } }
+};
+$('send').onmousedown = e => e.preventDefault(); /* keep the phone keyboard open */
+
+/* ---------- sheets ---------- */
+const dlg = $('dlg');
+function sheet(name, ...kids) {
+  document.body.append($('toast'));
+  dlg.replaceChildren(h('div', { className: 'sh' }, h('h2', { textContent: name }), h('button', { className: 'ib', 'aria-label': 'Close', onclick: () => dlg.close() }, icon('x'))), ...kids.flat().filter(Boolean));
+  dlg.setAttribute('aria-label', name); if (!dlg.open) dlg.showModal(); dlg.append($('toast')); dlg.scrollTop = 0;
+}
+dlg.addEventListener('close', () => document.body.append($('toast'))); /* a message must show above an open sheet, and outlive it */
+dlg.onclick = e => { if (e.target === dlg) { const r = dlg.getBoundingClientRect(); if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) dlg.close(); } };
+const it = (ic, label, sub, fn, cls = '') => h('button', { className: 'it ' + cls, onclick: fn }, ic && icon(ic), h('span', {}, label, sub && h('small', { textContent: sub })));
+const act = (ic, label, sub, fn, cls) => it(ic, label, sub, () => { dlg.close(); fn(); }, cls);
+const grp = (...k) => h('div', { className: 'grp' }, ...k);
+const lbl = t => h('div', { className: 'lbl', textContent: t });
+const note = t => h('p', { className: 'note', textContent: t });
+const confirm_ = (t, msg, yes, fn) => sheet(t, note(msg), h('button', { className: 'btn red', textContent: yes, onclick() { dlg.close(); fn(); } }), h('button', { className: 'btn plain', textContent: 'Cancel', onclick: () => dlg.close() }));
+let toastT; function toast(msg) { clearTimeout(toastT); $('toast').textContent = msg; $('toast').hidden = false; toastT = setTimeout(() => $('toast').hidden = true, 4500); }
+async function copy(t, msg) { try { await navigator.clipboard.writeText(t); toast(msg); } catch { toast('Copying is blocked in this browser.'); } }
+async function share(d, msg) {
+  if (navigator.share && !PREVIEW) try { return await navigator.share(d); } catch (e) { if (e.name === 'AbortError') return; }
+  copy([d.text, d.url].filter(Boolean).join('\n'), msg);
+}
+function msgMenu(m) {
+  const mine = m.from === me(), t = ms(m.at);
+  sheet(mine ? 'Your message' : nameOf(m.from), h('p', { className: 'quote', textContent: m.text }), grp(
+    !m.wait && act('heart', m.hearts?.[me()] ? 'Remove heart' : 'Heart', '', () => heart(m)),
+    act('copy', 'Copy', '', () => copy(m.text, 'Copied')),
+    mine && !m.wait && act('edit', 'Edit', '', () => startEdit(m)),
+    mine && act('trash', 'Delete', 'Removes it for both of you', () => remove(m), 'red')),
+    note(`${date(t)}, ${clock(t)}${m.edited ? ' · Edited' : ''}`));
+}
+function chatMenu() {
+  const c = chat(); if (!c) return; const n = nameOf(c.uid), pinned = priv.pins?.[c.id];
+  sheet(n, note(people.get(c.uid)?.email || ''), grp(
+    act('pin', pinned ? 'Unpin chat' : 'Pin chat', '', () => { (priv.pins ||= {})[c.id] = !pinned; savePriv({ pins: { [c.id]: !pinned } }); render(); }),
+    it('minus', 'Remove friend', '', () => confirm_(`Remove ${n}?`, 'The chat disappears for both of you. If you become friends again, it comes back.', 'Remove friend', () => drop(c, 'Friend removed')), 'red'),
+    it('off', 'Block', '', () => blockAsk(c), 'red')));
+}
+const blockAsk = c => confirm_(`Block ${nameOf(c.uid)}?`, 'They can’t message you or send you a friend request. You can undo this in Settings.', 'Block', () => block(c));
+const askMenu = c => sheet(nameOf(c.uid), note('They aren’t told if you decline or block.'), grp(act('x', 'Decline', '', () => drop(c, 'Request declined')), it('off', 'Block', '', () => blockAsk(c), 'red')));
+const sentMenu = c => sheet(nameOf(c.uid), note('They haven’t answered yet.'), grp(act('x', 'Cancel request', '', () => drop(c, 'Request canceled'), 'red')));
+
+/* ---------- friends ---------- */
+function accept(c) {
+  if (demo()) { const id = pairId('me', c.uid); chats.delete(c.id); chats.set(id, { ...c, id, state: 'on' }); demoMsgs[id] = []; return render(); }
+  fb.updateDoc(chatRef(c.id), { state: 'on' }).then(() => toast(`You and ${first(c.uid)} are friends`), problem);
+}
+function drop(c, msg) {
+  if (cur === c.id) goBack();
+  if (demo()) { chats.delete(c.id); render(); return toast(msg); }
+  fb.deleteDoc(chatRef(c.id)).then(() => toast(msg), problem);
+}
+function block(c) {
+  if (cur === c.id) goBack();
+  if (demo()) { c.state = 'blocked'; c.by = 'me'; render(); return toast('Blocked'); }
+  fb.updateDoc(chatRef(c.id), { state: 'blocked', by: me() }).then(() => toast('Blocked'), problem);
+}
+/* Asks someone to be friends. If they already asked, this accepts. */
+async function ask(uid, p) {
+  if (uid === me()) throw Error('That is your own account.');
+  people.set(uid, p); const id = pairId(me(), uid), ref = chatRef(id);
+  return fb.runTransaction(db, async t => {
+    const s = await t.get(ref), d = s.exists() ? s.data() : null;
+    if (!d) { t.set(ref, { members: [me(), uid].sort(), by: me(), state: 'asked', at: fb.serverTimestamp() }); return 'Request sent'; }
+    if (d.state === 'on') throw Error('You’re already friends.');
+    if (d.state === 'blocked') throw Error(d.by === me() ? 'You blocked this person. Unblock them in Settings first.' : 'You can’t add this person.');
+    if (d.by === me()) throw Error('You already sent them a request.');
+    t.update(ref, { state: 'on' }); return `You and ${p.name.split(' ')[0]} are friends`;
+  });
+}
+const personRef = id => fb.doc(db, 'apps', 'say', 'people', id);
+const inviteLink = () => APP_URL + (user ? '?add=' + me() : '');
+const invite = () => share({ title: 'Say', text: `Message me on Say.`, url: inviteLink() }, 'Invite link copied');
+function friendSheet() {
+  if (!user) return account(demo() && 'Sign in to add your own friends.');
+  if (!user.emailVerified) return account();
+  const i = h('input', { className: 'inp', type: 'email', placeholder: 'Friend’s email', 'aria-label': 'Friend’s email', autocomplete: 'off', autocapitalize: 'none', enterKeyHint: 'send', required: true }), err = h('p', { className: 'err', role: 'alert' }), b = h('button', { className: 'btn', textContent: 'Send request' });
+  const known = new Set(all().map(c => c.uid)), more = altar.filter(p => !known.has(p.uid));
+  sheet('Add a friend', h('form', { onsubmit: async e => {
+    e.preventDefault(); const email = i.value.trim().toLowerCase(); err.textContent = '';
+    if (email === myEmail()) return err.textContent = 'That is your own email.';
+    b.disabled = true;
+    try {
+      const s = await fb.getDocs(fb.query(fb.collection(db, 'apps', 'say', 'people'), fb.where('email', '==', email), fb.limit(1)));
+      if (s.empty) err.textContent = s.metadata?.fromCache ? 'No connection. Try again.' : 'No one on Say uses that email yet. Send them your invite link instead.';
+      else { const msg = await ask(s.docs[0].id, s.docs[0].data()); dlg.close(); toast(msg); }
+    } catch (x) { console.warn('Say:', x); err.textContent = x.code ? MSG[x.code] || 'That did not work. Try again.' : x.message; }
+    b.disabled = false;
+  } }, i, err, b),
+    h('button', { className: 'btn plain', textContent: 'Share invite link', onclick: invite }),
+    more.length && [lbl('From Altar'), grp(...more.map(p => it('user', p.name, 'Send a request', async () => { dlg.close(); try { toast(await ask(p.uid, p)); } catch (x) { x.code ? problem(x) : toast(x.message); } })))],
+    note('Your friends here are separate from Altar, so adding someone doesn’t show them your prayers.'));
+  i.focus();
+}
+/* ?add=<uid> from an invite link. Held until the person is signed in, then confirmed by them. */
+let pending = new URLSearchParams(location.search).get('add') || '';
+if (!/^[\w-]{6,128}$/.test(pending)) pending = '';
+if (location.search) try { history.replaceState(history.state, '', location.pathname); } catch {}
+async function useInvite() {
+  if (!pending || !user?.emailVerified) return; const id = pending; pending = '';
+  if (id === me() || chats.get(pairId(me(), id))?.state === 'on') return;
+  try {
+    const s = await fb.getDoc(personRef(id)); if (!s.exists()) return toast('That invite link no longer works.'); const p = s.data();
+    sheet(`Add ${p.name}?`, note(p.email), h('button', { className: 'btn', textContent: 'Send request', onclick: async () => { dlg.close(); try { toast(await ask(id, p)); } catch (x) { x.code ? problem(x) : toast(x.message); } } }), h('button', { className: 'btn plain', textContent: 'Not now', onclick: () => dlg.close() }));
+  } catch (e) { problem(e); }
+}
+
+/* ---------- settings ---------- */
+function segment(key, now, opts, label, fn) {
+  return h('div', { className: 'seg', role: 'group', 'aria-label': label }, ...opts.map(([v, t]) => { const b = h('button', { textContent: t, onclick() { ls.set(key, v); fn(); for (const c of b.parentNode.children) c.setAttribute('aria-pressed', c === b); } }); b.setAttribute('aria-pressed', v === now); return b; }));
+}
+function settings() {
+  const blocked = all().filter(c => c.state === 'blocked' && c.by === me()).length, iphone = /iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone && !PREVIEW;
+  const acct = user ? grp(h('div', { className: 'it' }, icon('user'), h('span', {}, user.displayName || user.email, h('small', { textContent: user.email }), h('small', { id: 'syncLine', textContent: statusText() }))), !user.emailVerified && it('mail', 'Confirm your email', '', () => account()), it('edit', 'Change name', 'What friends see', rename), it(null, 'Sign out', '', signOut))
+    : grp(it('user', 'Sign in', 'Use the same account as your other vLin apps', () => account()));
+  const sw = h('button', { className: 'it', role: 'switch', 'aria-checked': String(receipts()), onclick() { priv.receipts = !receipts(); sw.setAttribute('aria-checked', String(receipts())); savePriv({ receipts: priv.receipts }); if (cur) paint(); } }, icon('seen'), h('span', {}, 'Read receipts', h('small', { textContent: 'When off, you won’t see theirs either' })), h('span', { className: 'sw', style: 'flex:none' }));
+  sheet('Settings', acct,
+    lbl('Appearance'), segment('theme', ls.get('theme') || 'auto', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], 'Appearance', applyTheme),
+    lbl('Text size'), segment('size', ls.get('size') || 'm', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], 'Text size', applyTheme),
+    lbl('Chats'), grp(sw, it('off', 'Blocked people', blocked ? `${blocked}` : '', blockedSheet), !PREVIEW && it('down', 'Export all chats', 'Text file', exportAll)),
+    iphone && [lbl('Add to your Home Screen'), note('In Safari, tap Share, then Add to Home Screen. Say opens full screen like an app.')],
+    lbl('More from vLin'), grp(...FAMILY.map(([n, t]) => h('a', { className: 'it', href: `https://victor-v-lin.github.io/${n}/`, target: '_blank', rel: 'noopener' }, h('span', {}, n, h('small', { textContent: t }))))),
+    grp(it('share', 'Share Say', '', () => share({ title: 'Say', text: 'Say, a quiet place to message friends.', url: APP_URL }, 'Link copied')), it('lock', 'Privacy', '', privacy)),
+    h('p', { className: 'legal' }, `Say ${VERSION}`, h('br'), '© 2026 vLin. All rights reserved.'));
+}
+function blockedSheet() {
+  const b = all().filter(c => c.state === 'blocked' && c.by === me());
+  sheet('Blocked people', note(b.length ? 'Tap someone to unblock them. You can then add each other again.' : 'No one is blocked.'), b.length && grp(...b.map(c => act('user', nameOf(c.uid), 'Unblock', () => drop(c, 'Unblocked')))), h('button', { className: 'btn plain', textContent: 'Back to settings', onclick: settings }));
+}
+function rename() {
+  const i = h('input', { className: 'inp', value: user.displayName || '', maxLength: 60, 'aria-label': 'Your name', placeholder: 'Your name', autocomplete: 'name', required: true });
+  sheet('Change name', h('form', { onsubmit: async e => { e.preventDefault(); const name = i.value.trim(); if (!name) return; try { await fb.updateProfile(user, { displayName: name }); await publishMe(); dlg.close(); toast('Name changed'); } catch (x) { problem(x); } } }, i, h('button', { className: 'btn', textContent: 'Save' })), note('This also changes your name in your other vLin apps.')); i.focus();
+}
+async function exportAll() {
+  const list = all().filter(c => c.state === 'on' && c.last); if (!list.length) return toast('No chats to export yet.');
+  toast('Preparing your chats…');
+  try {
+    const parts = [];
+    for (const c of list) {
+      const rows = demo() ? demoMsgs[c.id] : (await fb.getDocs(fb.query(fb.collection(db, 'apps', 'say', 'chats', c.id, 'messages'), fb.orderBy('at')))).docs.map(d => d.data({ serverTimestamps: 'estimate' }));
+      parts.push(`${nameOf(c.uid)}\n\n` + rows.map(m => `[${new Date(ms(m.at)).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}] ${m.from === me() ? 'You' : nameOf(m.from)}: ${m.text}`).join('\n'));
+    }
+    const a = h('a', { href: URL.createObjectURL(new Blob([parts.join('\n\n----------\n\n') + '\n'], { type: 'text/plain' })), download: 'Say chats.txt' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); toast('Chats exported');
+  } catch (e) { problem(e); }
+}
+function privacy() {
+  sheet('Privacy', note('Your messages are stored with Google Firebase. Access rules let only you and the friend you’re talking to open them in the app.'),
+    note('They are encrypted in transit and on Google’s servers, but not end to end, so vLin could technically reach them while running the service.'),
+    note('Say stores your name and email so friends can add you. Someone signed in who already knows your exact email, or has your invite link, can see your name and email. There are no ads and no analytics, and your messages are never sold.'),
+    note('Deleting a message removes it for both people. Removing a friend hides the chat but does not erase it, so delete messages first if you want them gone. Signing out clears chats from this device.'),
+    h('button', { className: 'btn plain', textContent: 'Back to settings', onclick: settings }));
+}
+function applyTheme() {
+  const t = ls.get('theme') || 'auto', d = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches), r = document.documentElement;
+  r.dataset.theme = d ? 'dark' : 'light'; r.dataset.size = ls.get('size') || 'm'; document.querySelector('meta[name=theme-color]').content = d ? '#0d0b0e' : '#f8f6f8'; grow();
+}
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', applyTheme);
+
+/* ---------- account ---------- */
+const AUTH = {
+  'invalid-credential': 'That email and password don’t match. If you usually use Google, tap Continue with Google.', 'email-already-in-use': 'That email already has an account. Try signing in instead.', 'invalid-email': 'Please check your email address.',
+  'weak-password': 'Please use at least 6 characters.', 'password-does-not-meet-requirements': 'Please choose a stronger password.', 'too-many-requests': 'Too many tries. Wait a few minutes, then try again.', 'user-disabled': 'This account has been turned off.',
+  'network-request-failed': 'No connection. Try again.', 'popup-blocked': 'Allow pop-ups for this site, then try again.', 'unauthorized-domain': 'Sign-in isn’t set up for this web address yet.', 'operation-not-allowed': 'This way of signing in isn’t turned on yet.'
+};
+AUTH['wrong-password'] = AUTH['user-not-found'] = AUTH['invalid-credential'];
+function account(why, mode = 'in') {
+  if (PREVIEW) return sheet('Sign in', note('This is a preview with sample chats. Signing in works once Say is live on its own page.'), h('button', { className: 'btn plain', textContent: 'OK', onclick: () => dlg.close() }));
+  if (user && !user.emailVerified) return sheet('Confirm your email', note(`Friends find you by email, so open the link we sent to ${user.email} first.`), h('button', { className: 'btn', textContent: 'I’ve confirmed it', onclick: () => checkVerified(true) }), h('button', { className: 'btn plain', textContent: 'Send the link again', onclick: () => fb.sendEmailVerification(user).then(() => toast('Link sent'), e => toast(AUTH[String(e.code).replace('auth/', '')] || 'That did not work. Try again.')) }));
+  if (!auth) { initFirebase(); if (!navigator.onLine) toast('Connect to the internet to sign in.'); }
+  const T = { in: ['Sign in', 'Sign in'], up: ['Create your account', 'Create account'], reset: ['Reset your password', 'Email me a link'] }[mode], err = h('p', { className: 'err', role: 'alert' });
+  const f = (label, p) => h('input', { className: 'inp', placeholder: label, 'aria-label': label, required: true, ...p });
+  const name = mode === 'up' && f('Your name', { autocomplete: 'name', maxLength: 60 }), email = f('Email', { type: 'email', autocomplete: 'email', autocapitalize: 'none', id: 'email' }), pw = mode !== 'reset' && f('Password', { type: 'password', autocomplete: mode === 'up' ? 'new-password' : 'current-password' });
+  let busy = false;
+  const go = async work => {
+    if (busy) return; busy = true; err.textContent = '';
+    try { if (!auth) throw { code: 'network-request-failed' }; await work(); } catch (e) { const c = String(e?.code || '').replace('auth/', ''); if (!/popup-closed|cancelled-popup/.test(c)) { console.warn('Say:', e); err.textContent = AUTH[c] || 'Sign-in did not work. Try again.'; } }
+    busy = false;
+  };
+  const swap = (m, t) => h('button', { type: 'button', className: 'link', textContent: t, onclick: () => { const v = email.value; account('', m); $('email').value = v; } });
+  sheet(T[0], note(why || (mode === 'reset' ? 'We’ll email you a link to set a new one.' : 'The same account works in the other vLin apps.')),
+    mode !== 'reset' && h('button', { className: 'btn plain', textContent: 'Continue with Google', onclick: () => go(async () => { const p = new fb.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await fb.signInWithPopup(auth, p); }) }),
+    h('form', { onsubmit: e => { e.preventDefault(); go(async () => {
+      const m = email.value.trim();
+      if (mode === 'in') await fb.signInWithEmailAndPassword(auth, m, pw.value);
+      else if (mode === 'up') { const r = await fb.createUserWithEmailAndPassword(auth, m, pw.value); await fb.updateProfile(r.user, { displayName: name.value.trim() }); await fb.sendEmailVerification(r.user).catch(() => {}); render(); account(); }
+      else { await fb.sendPasswordResetEmail(auth, m); account('If that email has an account, a link is on its way.'); }
+    }); } }, name, email, pw, err, h('button', { className: 'btn', textContent: T[1] })),
+    ...(mode === 'in' ? [swap('up', 'New here? Create an account'), swap('reset', 'Forgot password?')] : [swap('in', 'Back to sign in')]));
+}
+async function checkVerified(say) {
+  if (!user || user.emailVerified) return;
+  try { await user.reload(); if (!user.emailVerified) return say && toast('Not confirmed yet. Check your inbox and spam folder.'); await user.getIdToken(true); if (dlg.open) dlg.close(); onUser(user); toast('Email confirmed'); } catch (e) { if (say) problem(e); }
+}
+let starting = false;
+async function initFirebase() {
+  if (PREVIEW || auth || starting) return; starting = true;
+  try {
+    const [a, u, f] = await Promise.all(['app', 'auth', 'firestore'].map(m => import(`${FB}firebase-${m}.js`)));
+    fb = { ...f, ...u }; const app = a.getApps()[0] || a.initializeApp(firebaseConfig);
+    /* The offline copy lets chats open without a connection and sends what was written offline. */
+    try { db = f.initializeFirestore(app, { localCache: f.persistentLocalCache({ tabManager: f.persistentMultipleTabManager() }) }); } catch { db = f.getFirestore(app); }
+    auth = u.getAuth(app); u.onAuthStateChanged(auth, onUser);
+  } catch (e) { console.warn('Say:', e); status = 'offline'; if (!user) loadDemo(); render(); }
+  starting = false;
+}
+const clearCache = async () => { try { await fb.terminate(db); await fb.clearIndexedDbPersistence(db); } catch {} };
+async function onUser(u) {
+  const had = ls.get('in');
+  if (!u && had) { /* signed out here or in another vLin app: leave nothing on this device */
+    ls.set('in', null); ls.set('drafts', null); stopAll(); await clearCache(); return location.replace(location.pathname + (pending ? '?add=' + pending : ''));
+  }
+  stopAll(); session++; if (cur) close(); user = u; status = u ? 'in' : 'out'; trouble = '';
+  if (!u) { if (!chats.size) loadDemo(); render(); if (pending) account('Sign in to add your friend.'); return; }
+  ls.set('in', '1'); if (dlg.open && u.emailVerified) { dlg.close(); toast('Signed in'); }
+  chats = new Map(); people = new Map(); priv = {}; altar = []; loaded = false; render(); listen();
+}
+function stopAll() { stops.forEach(s => s()); stops = []; if (typeof stopMsgs === 'function') stopMsgs(); stopMsgs = null; }
+const publishMe = () => fb.setDoc(personRef(me()), { name: (user.displayName || user.email).slice(0, 60), email: myEmail(), at: fb.serverTimestamp() });
+function listen() {
+  const now = session, ok = () => now === session, { onSnapshot, doc, collection, query: qy, where, getDoc } = fb, uid = me();
+  const bad = e => { if (!ok()) return; console.warn('Say:', e); trouble = e.code || 'error'; loaded = true; render(); };
+  stops.push(onSnapshot(doc(db, 'apps', 'say', 'users', uid), s => { if (!ok()) return; priv = s.data() || {}; render(); read(); if (cur) paint(); }, bad));
+  if (!user.emailVerified) return;
+  publishMe().catch(bad);
+  stops.push(onSnapshot(qy(collection(db, 'apps', 'say', 'chats'), where('members', 'array-contains', uid)), { includeMetadataChanges: true }, snap => {
+    if (!ok()) return; online = !snap.metadata.fromCache;
+    chats = new Map();
+    for (const d of snap.docs) {
+      const c = { id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }; if (c.state === 'blocked' && c.by !== uid) continue;
+      c.uid = c.members.find(x => x !== uid); chats.set(c.id, c);
+      if (!people.has(c.uid)) { people.set(c.uid, {}); getDoc(personRef(c.uid)).then(p => { if (!ok()) return; if (p.exists()) people.set(c.uid, p.data()); render(); head(); if (cur) paint(); }, () => people.delete(c.uid)); }
+    }
+    if (cur && chats.get(cur)?.state !== 'on') goBack();
+    if (chats.size || online) loaded = true;
+    render(); if (cur) { paint(); read(); }
+    if (online) useInvite();
+  }, bad));
+  /* Altar friends become suggestions. If its rules say no, there are just none. */
+  fb.getDocs(qy(collection(db, 'friendships'), where('members', 'array-contains', uid))).then(async s => {
+    const list = await Promise.all(s.docs.map(d => d.data().members.find(x => x !== uid)).filter(Boolean).map(id => getDoc(personRef(id)).then(p => p.exists() && { uid: id, ...p.data() }, () => null)));
+    if (ok()) altar = list.filter(Boolean);
+  }).catch(() => {});
+}
+async function signOut() {
+  const go = async () => { ls.set('drafts', null); stopAll(); try { await fb.signOut(auth); } catch { return toast('Could not sign out. Try again.'); } };
+  const sent = await Promise.race([fb.waitForPendingWrites(db).then(() => true, () => false), new Promise(r => setTimeout(r, 2500, false))]);
+  confirm_('Sign out?', (sent ? '' : 'Some messages haven’t been sent yet and will be lost. ') + 'This also signs you out of Altar, Cedar, Deeper and FirstIndex in this browser.', 'Sign out', go);
+}
+
+/* ---------- start ---------- */
+$('new').onclick = friendSheet; $('back').onclick = goBack; $('settings').onclick = $('status').onclick = settings; $('more').onclick = $('who').onclick = chatMenu; $('noEdit').onclick = stopEdit;
+$('q').oninput = e => { query = e.target.value; render(); };
+addEventListener('pagehide', keepDraft);
+document.addEventListener('visibilitychange', () => { if (document.hidden) keepDraft(); else { read(); checkVerified(); } });
+addEventListener('online', () => { if (!auth) initFirebase(); }); addEventListener('offline', () => { if (user) { online = false; render(); } });
+document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (innerWidth < 800) goBack(); $('q').focus(); } });
+/* Fit the app to the area above the keyboard. iOS overlays the keyboard and pans the page instead of resizing it. */
+const vv = self.visualViewport, root = document.documentElement; let tall = 0, wide = 0;
+function fit() {
+  if (!vv || vv.scale > 1.01) return; /* leave pinch zoom alone */
+  if (vv.width !== wide) { wide = vv.width; tall = 0; } tall = Math.max(tall, vv.height);
+  const low = page.scrollHeight - page.scrollTop - page.clientHeight < 80;
+  root.style.setProperty('--vh', vv.height + 'px'); root.style.setProperty('--top', vv.offsetTop + 'px');
+  root.style.setProperty('--kb', Math.max(0, root.clientHeight - vv.height - vv.offsetTop) + 'px');
+  document.body.classList.toggle('kb', tall - vv.height > 120); if (low) page.scrollTop = page.scrollHeight;
+}
+if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit(); }
+applyTheme(); if (status === 'out') loadDemo(); render(); initFirebase();
+if ('serviceWorker' in navigator && isSecureContext && !PREVIEW) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
