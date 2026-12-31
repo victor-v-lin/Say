@@ -1,6 +1,6 @@
 # Say
 
-A quiet place to message friends. By vLin.
+A quiet place to message friends. By vLin Labs.
 
 Live: https://victor-v-lin.github.io/Say/
 
@@ -25,8 +25,8 @@ Plain HTML, CSS and JavaScript with no build step. Messages are stored in Firest
 
 Say shares sign-in and the offline cache with Altar on this address, so keep the Firebase SDK version in `FB` the same as Altar's.
 
-The styles between the "vLin shared" comments are the same block as in Cedar, Altar, Deeper, Write and FirstIndex.
+The styles between the "vLin Labs shared" comments are the same block as in Cedar, Altar, Deeper, Write and FirstIndex.
 
 After changing icons or the manifest, raise `CACHE` in `sw.js`.
 
-© 2026 vLin. All rights reserved.
+© 2026 vLin Labs. All rights reserved.

@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<!-- Say by vLin. Copyright (c) 2026 vLin. All rights reserved. -->
+<!-- Say by vLin Labs. Copyright (c) 2026 vLin Labs. All rights reserved. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <title>Say</title>
-<meta name="claude:search" content="Say is a minimalist chat app for messaging friends one on one or in small groups. It has a searchable chat list on a warm paper background, plum message bubbles, friend requests, hearts, message editing and a Me tab with light and dark mode. Part of the vLin family of apps.">
+<meta name="claude:search" content="Say is a minimalist chat app for messaging friends one on one or in small groups. It has a searchable chat list on a warm paper background, plum message bubbles, friend requests, hearts, message editing and a Me tab with light and dark mode. Part of the vLin Labs family of apps.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="description" content="A quiet place to message friends. By vLin.">
-<meta name="author" content="vLin">
-<meta name="copyright" content="© 2026 vLin. All rights reserved.">
+<meta name="description" content="A quiet place to message friends. By vLin Labs.">
+<meta name="author" content="vLin Labs">
+<meta name="copyright" content="© 2026 vLin Labs. All rights reserved.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Say">
@@ -27,7 +27,7 @@ const r=document.documentElement,d=t==='dark'||(t==='auto'&&matchMedia('(prefers
 r.dataset.theme=d?'dark':'light';r.style.fontSize={s:'92%',l:'115%'}[z]||'100%'})()
 </script>
 <style>
-/* ===== vLin shared styles. The same block is in Cedar, Altar, Deeper, Write, FirstIndex and Say: change it in all six. Each app sets its own --accent below. ===== */
+/* ===== vLin Labs shared styles. The same block is in Cedar, Altar, Deeper, Write, FirstIndex and Say: change it in all six. Each app sets its own --accent below. ===== */
 :root {
   --bg: #F7F4EE; --card: #FFFFFF; --soft: #EFEBE2; --text: #1D241F; --muted: #646C66;
   --line: rgba(29,36,31,.09); --accent: #2C6A4A; --on-accent: #FFFFFF; --accent-soft: #E2EFE6;
@@ -177,7 +177,7 @@ html:has(dialog[open]) { overflow: hidden; }
 .enter { animation: enter .22s ease both; }
 @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
-/* ===== end of vLin shared styles ===== */
+/* ===== end of vLin Labs shared styles ===== */
 /* Say */
 :root { --accent: #8C3A7C; --accent-soft: #F5E3F0; }
 :root[data-theme="dark"] { --accent: #EBA3DD; --on-accent: #2A0C24; --accent-soft: #3B2036; }
@@ -308,7 +308,7 @@ button.setting { width: 100%; text-align: left; flex-wrap: nowrap; }
 
 <script type="module">
 /* ---------------------------------------------------------------
-   FIREBASE: web config for the shared vLin project. These values are
+   FIREBASE: web config for the shared vLin Labs project. These values are
    public by design; firestore.rules is what protects the messages.
    Keep FB on the same version as Altar: both apps share one offline
    cache on this address.
@@ -324,12 +324,12 @@ const firebaseConfig = {
 const FB = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const APP_URL = 'https://victor-v-lin.github.io/Say/';
 const VERSION = '1.3.2';
-/* ===== vLin shared: the same block in every app. ===== */
+/* ===== vLin Labs shared: the same block in every app. ===== */
 const VLIN_LABS = { url: 'https://victor-v-lin.github.io/vLin-Labs/', email: 'vlin.labs@gmail.com', icon: '<rect width="512" height="512" fill="#1F55DB"/><path fill="#fff" transform="translate(76 142) scale(3.6)" d="M50.26 69.12C50.46 68.80 51.27 67.48 52.08 66.17C54.47 62.28 60.25 52.83 61.33 51.04C61.88 50.13 62.49 49.13 62.68 48.83C62.86 48.52 63.22 47.94 63.48 47.52C63.73 47.11 64.58 45.72 65.37 44.43C66.16 43.14 67.66 40.67 68.71 38.95C69.76 37.23 70.73 35.65 70.86 35.43C71.18 34.92 76.15 26.77 77.92 23.86C79.76 20.83 80.18 20.13 80.18 20.10C80.18 20.01 76.27 20.13 75.75 20.24C72.17 20.94 70.58 22.35 65.55 29.27C63.25 32.44 62.13 33.59 60.48 34.53C55.89 37.13 44.76 37.29 39.64 34.84C37.50 33.81 36.54 32.81 33.74 28.65C28.69 21.18 27.14 20.05 21.92 20.09L19.83 20.11L20.87 21.84C21.45 22.79 23.42 26.04 25.25 29.07C29.53 36.16 29.72 36.48 33.21 42.28C34.83 44.96 37.50 49.39 39.15 52.12C40.79 54.84 42.73 58.06 43.45 59.26C44.17 60.46 45.39 62.48 46.17 63.75C46.94 65.03 48.03 66.83 48.59 67.76C49.86 69.86 49.80 69.76 49.86 69.72C49.89 69.71 50.07 69.43 50.26 69.12zM52.44 28.23C55.22 27.96 57.80 27.24 59.41 26.25C61.02 25.28 61.92 24.18 64.73 19.75C67.86 14.84 69.25 13.22 71.09 12.35C72.28 11.79 71.24 11.84 82.68 11.80L92.85 11.77L93.87 10.07C94.44 9.14 95.62 7.19 96.51 5.74C97.40 4.28 98.51 2.47 98.98 1.69C99.44 0.92 99.87 0.23 99.92 0.15L100.02 -0.00L86.20 0.02L72.39 0.03L71.94 0.18C69.77 0.91 68.03 2.72 65.27 7.10C61.76 12.69 60.82 13.79 58.70 14.83C54.10 17.09 45.50 17.11 41.00 14.86C38.91 13.82 38.03 12.81 35.37 8.38C34.03 6.17 33.55 5.39 32.98 4.60C31.15 2.02 29.81 0.83 28.06 0.22L27.54 0.03L13.77 0.02C6.20 0.01 0.00 0.01 -0.00 0.03C-0.00 0.06 0.88 1.50 3.98 6.58C4.88 8.07 5.97 9.85 6.38 10.54L7.14 11.79L17.31 11.81L27.48 11.83L27.97 11.98C30.26 12.69 31.89 14.44 35.03 19.62C37.75 24.11 38.51 25.10 39.95 26.06C41.65 27.19 44.32 27.98 47.26 28.22C47.75 28.26 48.27 28.31 48.44 28.32C48.94 28.36 51.69 28.30 52.44 28.23z"/>' };
 const VLIN_SUPPORT = { venmo: 'https://venmo.com/u/vLin-Labs', github: 'https://github.com/sponsors/victor-v-lin' }; // Under About: a soft Venmo button, then a small GitHub link.
 const appIcon = a => `<svg class="appicon" viewBox="0 0 512 512" aria-hidden="true">${a.icon}</svg>`;
 const greeting = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : 'Good evening'; };
-/* ===== end of vLin shared ===== */
+/* ===== end of vLin Labs shared ===== */
 const FEEDBACK = `mailto:${VLIN_LABS.email}?subject=Say%20feedback`;
 /* Inside a Claude artifact there is no network, so only the sample chats work. */
 const PREVIEW = /claude/.test(location.hostname);
@@ -744,7 +744,7 @@ function accountKids() {
     btn('Change name', rename), btn('Sign out', signOut)];
   if (status === 'offline') return [h('p', { className: 'sub', textContent: 'Connect to the internet to sign in.' }), btn('Try again', initFirebase)];
   if (status === 'loading') return [h('p', { className: 'sub', textContent: 'Checking your account…' })];
-  return [h('p', { className: 'sub', textContent: 'Message your friends on all your devices. The same account works in the other vLin apps.' }), btn('Sign in or create account', () => account(), 'primary')];
+  return [h('p', { className: 'sub', textContent: 'Message your friends on all your devices. The same account works in the other vLin Labs apps.' }), btn('Sign in or create account', () => account(), 'primary')];
 }
 const stats = () => { const on = all().filter(c => c.state === 'on'); const n = friends().length; return [[n, n === 1 ? 'Friend' : 'Friends'], [on.filter(unread).length, 'Unread'], [on.filter(c => priv.pins?.[c.id]).length, 'Pinned']].map(([v, l]) => h('div', {}, h('b', { textContent: v }), h('span', { textContent: l }))); };
 function paintAccount() {
@@ -768,8 +768,8 @@ function paintMe() {
     lbl('Help us improve'), h('section', { className: 'card stack' }, h('p', { className: 'sub' }, 'Have ideas to make the app better? Share your feedback and contact us at ', h('a', { href: FEEDBACK, textContent: VLIN_LABS.email })), h('a', { className: 'btn wide', href: FEEDBACK, textContent: 'Share feedback' })),
     lbl('More from vLin Labs'), h('a', { className: 'row', target: '_blank', rel: 'noopener', href: VLIN_LABS.url }, html(appIcon(VLIN_LABS)), h('span', { className: 'grow' }, h('b', { textContent: 'vLin Labs' }), h('span', { className: 'sub', textContent: 'See all our apps' })), icon('out')),
     lbl('Your data'), h('section', { className: 'card stack' }, note('Only the people in a chat can open its messages in the app. Signing out removes them from this device.'), PREVIEW ? '' : btn('Save a copy of your chats', exportAll), h('button', { id: 'blocked', className: 'btn wide', onclick: blockedSheet }), btn('Privacy', privacy)),
-    h('details', { className: 'card about' }, h('summary', {}, 'About Say', icon('chev')), h('div', { className: 'more stack' }, note('A quiet place to message friends, one conversation at a time.'), note(`Version ${VERSION}.`), h('p', { className: 'sub' }, 'Say is free. If it helps you, you can support vLin.'), h('a', { className: 'btn wide', href: VLIN_SUPPORT.venmo, target: '_blank', rel: 'noopener' }, icon('heart'), 'Support on Venmo'), h('p', { className: 'sub', style: 'text-align:center' }, 'or ', h('a', { href: VLIN_SUPPORT.github, target: '_blank', rel: 'noopener', textContent: 'GitHub Sponsors' })), btn('Share Say', () => share({ title: 'Say', text: 'Say, a quiet place to message friends.', url: APP_URL }, 'Link copied')))),
-    h('p', { className: 'foot' }, html('<svg class="logo" viewBox="0 0 180 180" style="stroke:none" aria-hidden="true"><use href="#logo"/></svg>'), 'Say by vLin, © 2026'));
+    h('details', { className: 'card about' }, h('summary', {}, 'About Say', icon('chev')), h('div', { className: 'more stack' }, note('A quiet place to message friends, one conversation at a time.'), note(`Version ${VERSION}.`), h('p', { className: 'sub' }, 'Say is free. If it helps you, you can support vLin Labs.'), h('a', { className: 'btn wide', href: VLIN_SUPPORT.venmo, target: '_blank', rel: 'noopener' }, icon('heart'), 'Support on Venmo'), h('p', { className: 'sub', style: 'text-align:center' }, 'or ', h('a', { href: VLIN_SUPPORT.github, target: '_blank', rel: 'noopener', textContent: 'GitHub Sponsors' })), btn('Share Say', () => share({ title: 'Say', text: 'Say, a quiet place to message friends.', url: APP_URL }, 'Link copied')))),
+    h('p', { className: 'foot' }, html('<svg class="logo" viewBox="0 0 180 180" style="stroke:none" aria-hidden="true"><use href="#logo"/></svg>'), 'Say by vLin Labs, © 2026'));
   paintAccount();
 }
 function tab(name) {
@@ -783,7 +783,7 @@ function blockedSheet() {
 }
 function rename() {
   const i = h('input', { value: user.displayName || '', maxLength: 60, autocomplete: 'name', required: true });
-  sheet('Change name', h('form', { onsubmit: async e => { e.preventDefault(); const name = i.value.trim(); if (!name) return; try { await fb.updateProfile(user, { displayName: name }); await publishMe(); dlg.close(); render(); toast('Name changed'); } catch (x) { problem(x); } } }, h('label', { className: 'field' }, 'Name', i), h('button', { className: 'btn primary wide', textContent: 'Save' })), note('This also changes your name in your other vLin apps.')); i.focus();
+  sheet('Change name', h('form', { onsubmit: async e => { e.preventDefault(); const name = i.value.trim(); if (!name) return; try { await fb.updateProfile(user, { displayName: name }); await publishMe(); dlg.close(); render(); toast('Name changed'); } catch (x) { problem(x); } } }, h('label', { className: 'field' }, 'Name', i), h('button', { className: 'btn primary wide', textContent: 'Save' })), note('This also changes your name in your other vLin Labs apps.')); i.focus();
 }
 async function exportAll() {
   const list = all().filter(c => c.state === 'on' && c.last); if (!list.length) return toast('No chats to export yet.');
@@ -799,7 +799,7 @@ async function exportAll() {
 }
 function privacy() {
   sheet('Privacy', note('Your messages are stored with Google Firebase. Access rules let only the people in a chat open it in the app. Anyone added to a group can read its earlier messages.'),
-    note('They are encrypted in transit and on Google’s servers, but not end to end, so vLin could technically reach them while running the service.'),
+    note('They are encrypted in transit and on Google’s servers, but not end to end, so vLin Labs could technically reach them while running the service.'),
     note('Say stores your name and email so friends can add you. Someone signed in who already knows your exact email, or has your invite link, can see your name and email. There are no ads and no analytics, and your messages are never sold.'),
     note('Deleting a message removes it for everyone in the chat. Removing a friend hides the chat but does not erase it, so delete messages first if you want them gone. Signing out clears chats from this device.'));
 }
@@ -834,7 +834,7 @@ function account(why, mode = 'in') {
     busy = false;
   };
   const swap = (m, t) => h('button', { type: 'button', className: 'link', textContent: t, onclick: () => { const v = email.lastChild.value; account('', m); $('email').value = v; } });
-  sheet(T[0], note(why || (mode === 'reset' ? 'We’ll email you a link to set a new one.' : 'The same account works in the other vLin apps.')),
+  sheet(T[0], note(why || (mode === 'reset' ? 'We’ll email you a link to set a new one.' : 'The same account works in the other vLin Labs apps.')),
     mode !== 'reset' && h('button', { className: 'btn wide google', onclick: () => go(async () => { const p = new fb.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await fb.signInWithPopup(auth, p); }) }, html(GOOGLE), 'Continue with Google'), mode !== 'reset' && h('p', { className: 'or', textContent: 'or' }),
     h('form', { onsubmit: e => { e.preventDefault(); go(async () => {
       const m = email.lastChild.value.trim();
@@ -863,7 +863,7 @@ async function initFirebase() {
 const clearCache = async () => { try { await fb.terminate(db); await fb.clearIndexedDbPersistence(db); } catch {} };
 async function onUser(u) {
   const had = ls.get('in');
-  if (!u && had) { /* signed out here or in another vLin app: leave nothing on this device */
+  if (!u && had) { /* signed out here or in another vLin Labs app: leave nothing on this device */
     ls.set('in', null); ls.set('drafts', null); stopAll(); await clearCache(); return location.replace(location.pathname + (pending ? '?add=' + pending : ''));
   }
   stopAll(); session++; if (cur) close(); user = u; status = u ? 'in' : 'out'; trouble = '';
@@ -914,7 +914,7 @@ function listen() {
 async function signOut() {
   const go = async () => { ls.set('drafts', null); stopAll(); try { await fb.signOut(auth); } catch { return toast('Could not sign out. Try again.'); } };
   const sent = await Promise.race([fb.waitForPendingWrites(db).then(() => true, () => false), new Promise(r => setTimeout(r, 2500, false))]);
-  confirm_('Sign out?', (sent ? '' : 'Some messages haven’t been sent yet and will be lost. ') + 'This also signs you out of the other vLin apps in this browser.', 'Sign out', go);
+  confirm_('Sign out?', (sent ? '' : 'Some messages haven’t been sent yet and will be lost. ') + 'This also signs you out of the other vLin Labs apps in this browser.', 'Sign out', go);
 }
 
 /* ---------- start ---------- */
