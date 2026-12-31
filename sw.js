@@ -1,6 +1,6 @@
 /* Say by vLin. (c) 2026 vLin. Raise this whenever a file in ASSETS changes.
    Other vLin apps share this origin, so only caches named say-* are touched. */
-const CACHE = 'say-v3';
+const CACHE = 'say-v4';
 const SDK_CACHE = 'say-sdk-13.5.1';
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/'; // Same version as in index.html.
 const ASSETS = ['./', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
