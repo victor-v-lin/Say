@@ -1,6 +1,24 @@
     match /apps/say {
       function uid() { return request.auth.uid; }
       function verified() { return request.auth != null && request.auth.token.email_verified == true; }
+      // A message can answer another one (by its id) or carry a plan.
+      function goodPlan(p) {
+        return p.keys().hasOnly(['what', 'at', 'where']) && p.at is timestamp
+          && p.what is string && p.what.size() > 0 && p.what.size() <= 80
+          && p.where is string && p.where.size() <= 120;
+      }
+      function goodExtras(m) {
+        return (!('reply' in m) || (m.reply is string && m.reply.size() > 0 && m.reply.size() <= 40))
+          && (!('plan' in m) || goodPlan(m.plan));
+      }
+      // The writer may change a plan, but not turn a message into one or back.
+      function samePlan(old, m) { return ('plan' in old) == ('plan' in m) && goodExtras(m); }
+      // Each person answers a plan only for themselves.
+      function answering(old, m) {
+        return 'plan' in old && m.diff(old).affectedKeys().hasOnly(['going'])
+          && m.get('going', {}).diff(old.get('going', {})).affectedKeys().hasOnly([uid()])
+          && m.get('going', {}).get(uid(), true) is bool;
+      }
 
       // Who is on Say. Opened one at a time by id, never listed.
       match /people/{person} {
@@ -69,9 +87,11 @@
           allow read: if friends();
           allow create: if friends() && goodText()
             && request.resource.data.from == uid() && request.resource.data.at == request.time
-            && request.resource.data.keys().hasOnly(['from', 'text', 'at']);
+            && request.resource.data.keys().hasOnly(['from', 'text', 'at', 'reply', 'plan']) && goodExtras(request.resource.data);
           allow update: if friends() && (
-            (resource.data.from == uid() && goodText() && touched().hasOnly(['text', 'edited']))
+            (resource.data.from == uid() && goodText() && touched().hasOnly(['text', 'edited', 'plan'])
+              && samePlan(resource.data, request.resource.data))
+            || answering(resource.data, request.resource.data)
             || (touched().hasOnly(['hearts'])
               && request.resource.data.get('hearts', {}).diff(resource.data.get('hearts', {})).affectedKeys().hasOnly([uid()])));
           allow delete: if friends() && resource.data.from == uid();
@@ -132,9 +152,11 @@
           allow read: if inGroup();
           allow create: if inGroup() && goodText()
             && request.resource.data.from == uid() && request.resource.data.at == request.time
-            && request.resource.data.keys().hasOnly(['from', 'text', 'at']);
+            && request.resource.data.keys().hasOnly(['from', 'text', 'at', 'reply', 'plan']) && goodExtras(request.resource.data);
           allow update: if inGroup() && (
-            (resource.data.from == uid() && goodText() && touched().hasOnly(['text', 'edited']))
+            (resource.data.from == uid() && goodText() && touched().hasOnly(['text', 'edited', 'plan'])
+              && samePlan(resource.data, request.resource.data))
+            || answering(resource.data, request.resource.data)
             || (touched().hasOnly(['hearts'])
               && request.resource.data.get('hearts', {}).diff(resource.data.get('hearts', {})).affectedKeys().hasOnly([uid()])));
           allow delete: if inGroup() && resource.data.from == uid();
