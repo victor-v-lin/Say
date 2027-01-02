@@ -1,9 +1,9 @@
 /* Say by vLin Labs. (c) 2026 vLin Labs. Raise this whenever a file in ASSETS changes.
    Other vLin Labs apps share this origin, so only caches named say-* are touched. */
-const CACHE = 'say-v9';
+const CACHE = 'say-v10';
 const SDK_CACHE = 'say-sdk-13.5.1';
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/'; // Same version as in index.html.
-const ASSETS = ['./', 'lock.js?v=2', 'notify.js?v=1', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
+const ASSETS = ['./', 'lock.js?v=3', 'notify.js?v=1', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
