@@ -1,9 +1,9 @@
 /* Say by vLin Labs. (c) 2026 vLin Labs. Raise this whenever a file in ASSETS changes.
    Other vLin Labs apps share this origin, so only caches named say-* are touched. */
-const CACHE = 'say-v7';
+const CACHE = 'say-v8';
 const SDK_CACHE = 'say-sdk-13.5.1';
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.1/'; // Same version as in index.html.
-const ASSETS = ['./', 'notify.js?v=1', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
+const ASSETS = ['./', 'lock.js?v=1', 'notify.js?v=1', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
@@ -34,6 +34,7 @@ async function page(request) {
 }
 
 self.addEventListener('fetch', e => {
+  if (new URL(e.request.url).pathname.endsWith('/privacy.html')) return; // A page of its own, always read fresh.
   if (e.request.method !== 'GET') return;
   // Keeping the Firebase code lets a signed-in person open Say offline.
   if (e.request.url.startsWith(SDK)) { e.respondWith(cacheFirst(SDK_CACHE, e.request)); return; }

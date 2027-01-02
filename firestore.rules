@@ -9,8 +9,7 @@ service cloud.firestore {
       // A message can answer another one (by its id) or carry a plan.
       function goodPlan(p) {
         return p.keys().hasOnly(['what', 'at', 'where']) && p.at is timestamp
-          && p.what is string && p.what.size() > 0 && p.what.size() <= 80
-          && p.where is string && p.where.size() <= 120;
+          && p.what == 'Plan' && p.where == ''; // What and where are locked inside the message.
       }
       function goodExtras(m) {
         return (!('reply' in m) || (m.reply is string && m.reply.size() > 0 && m.reply.size() <= 40))
@@ -65,7 +64,7 @@ service cloud.firestore {
         }
         function talking() {
           return was().state == 'on' && changed().hasOnly(['last', 'seen'])
-            && (!changed().hasAny(['last']) || (now().last.from == uid() && now().last.text.size() <= 200))
+            && (!changed().hasAny(['last']) || (now().last.from == uid() && now().last.text == ''))
             && now().get('seen', {}).diff(was().get('seen', {})).affectedKeys().hasOnly([uid()]);
         }
 
@@ -84,8 +83,8 @@ service cloud.firestore {
           function pair() { return get(/databases/$(database)/documents/apps/say/chats/$(chat)).data; }
           function friends() { return verified() && uid() in pair().members && pair().state == 'on'; }
           function goodText() {
-            return request.resource.data.text is string
-              && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 4000;
+            return request.resource.data.text is string && request.resource.data.text.size() <= 12000
+              && request.resource.data.text.matches('v1[.][A-Za-z0-9_-]+'); // Locked on the writer's device. Readable words are refused.
           }
           function touched() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
@@ -133,7 +132,7 @@ service cloud.firestore {
         function renaming() { return changed().hasOnly(['name']) && goodName(); }
         function talking() {
           return changed().hasOnly(['last', 'seen'])
-            && (!changed().hasAny(['last']) || (now().last.from == uid() && now().last.text.size() <= 200))
+            && (!changed().hasAny(['last']) || (now().last.from == uid() && now().last.text == ''))
             && now().get('seen', {}).diff(was().get('seen', {})).affectedKeys().hasOnly([uid()]);
         }
 
@@ -149,8 +148,8 @@ service cloud.firestore {
             return verified() && uid() in get(/databases/$(database)/documents/apps/say/groups/$(group)).data.members;
           }
           function goodText() {
-            return request.resource.data.text is string
-              && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 4000;
+            return request.resource.data.text is string && request.resource.data.text.size() <= 12000
+              && request.resource.data.text.matches('v1[.][A-Za-z0-9_-]+'); // Locked on the writer's device. Readable words are refused.
           }
           function touched() { return request.resource.data.diff(resource.data).affectedKeys(); }
 

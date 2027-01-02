@@ -297,6 +297,7 @@ button.setting { width: 100%; text-align: left; flex-wrap: nowrap; }
 @media (pointer: coarse) and (min-width: 800px) { .dock { visibility: visible !important; } }
 </style>
 <script src="notify.js?v=1" data-app="say"></script>
+<script src="lock.js?v=1" data-app="say"></script>
 </head>
 <body>
 <svg hidden><defs>
@@ -353,7 +354,7 @@ const firebaseConfig = {
 };
 const FB = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const APP_URL = 'https://victor-v-lin.github.io/Say/';
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 /* ===== vLin Labs shared: the same block in every app. ===== */
 const VLIN_LABS = { url: 'https://victor-v-lin.github.io/vLin-Labs/', email: 'vlin.labs@gmail.com', icon: '<rect width="512" height="512" fill="#1F55DB"/><path fill="#fff" transform="translate(76 142) scale(3.6)" d="M50.26 69.12C50.46 68.80 51.27 67.48 52.08 66.17C54.47 62.28 60.25 52.83 61.33 51.04C61.88 50.13 62.49 49.13 62.68 48.83C62.86 48.52 63.22 47.94 63.48 47.52C63.73 47.11 64.58 45.72 65.37 44.43C66.16 43.14 67.66 40.67 68.71 38.95C69.76 37.23 70.73 35.65 70.86 35.43C71.18 34.92 76.15 26.77 77.92 23.86C79.76 20.83 80.18 20.13 80.18 20.10C80.18 20.01 76.27 20.13 75.75 20.24C72.17 20.94 70.58 22.35 65.55 29.27C63.25 32.44 62.13 33.59 60.48 34.53C55.89 37.13 44.76 37.29 39.64 34.84C37.50 33.81 36.54 32.81 33.74 28.65C28.69 21.18 27.14 20.05 21.92 20.09L19.83 20.11L20.87 21.84C21.45 22.79 23.42 26.04 25.25 29.07C29.53 36.16 29.72 36.48 33.21 42.28C34.83 44.96 37.50 49.39 39.15 52.12C40.79 54.84 42.73 58.06 43.45 59.26C44.17 60.46 45.39 62.48 46.17 63.75C46.94 65.03 48.03 66.83 48.59 67.76C49.86 69.86 49.80 69.76 49.86 69.72C49.89 69.71 50.07 69.43 50.26 69.12zM52.44 28.23C55.22 27.96 57.80 27.24 59.41 26.25C61.02 25.28 61.92 24.18 64.73 19.75C67.86 14.84 69.25 13.22 71.09 12.35C72.28 11.79 71.24 11.84 82.68 11.80L92.85 11.77L93.87 10.07C94.44 9.14 95.62 7.19 96.51 5.74C97.40 4.28 98.51 2.47 98.98 1.69C99.44 0.92 99.87 0.23 99.92 0.15L100.02 -0.00L86.20 0.02L72.39 0.03L71.94 0.18C69.77 0.91 68.03 2.72 65.27 7.10C61.76 12.69 60.82 13.79 58.70 14.83C54.10 17.09 45.50 17.11 41.00 14.86C38.91 13.82 38.03 12.81 35.37 8.38C34.03 6.17 33.55 5.39 32.98 4.60C31.15 2.02 29.81 0.83 28.06 0.22L27.54 0.03L13.77 0.02C6.20 0.01 0.00 0.01 -0.00 0.03C-0.00 0.06 0.88 1.50 3.98 6.58C4.88 8.07 5.97 9.85 6.38 10.54L7.14 11.79L17.31 11.81L27.48 11.83L27.97 11.98C30.26 12.69 31.89 14.44 35.03 19.62C37.75 24.11 38.51 25.10 39.95 26.06C41.65 27.19 44.32 27.98 47.26 28.22C47.75 28.26 48.27 28.31 48.44 28.32C48.94 28.36 51.69 28.30 52.44 28.23z"/>' };
 const VLIN_SUPPORT = { venmo: 'https://venmo.com/u/vLin-Labs', github: 'https://github.com/sponsors/victor-v-lin' }; // The Support card at the end of the Me tab.
@@ -436,15 +437,16 @@ const mark = c => c.group ? h('span', { className: 'avatar', 'aria-hidden': 'tru
 const face = (id, cls = '') => h('span', { className: 'avatar ' + cls, 'aria-hidden': 'true', textContent: nameOf(id).split(/\s+/).slice(0, 2).map(w => [...w][0]).join('').toUpperCase() });
 const all = () => [...chats.values()];
 function render() {
-  const q = query.trim().toLowerCase(), out = [], hit = c => !q || (title(c) + '\n' + (c.last?.text || '')).toLowerCase().includes(q);
+  const q = query.trim().toLowerCase(), out = [], hit = c => !q || (title(c) + '\n' + lastText(c)).toLowerCase().includes(q);
   const asks = all().filter(c => c.state === 'asked' && c.by !== me() && hit(c)), sent = all().filter(c => c.state === 'asked' && c.by === me() && hit(c));
   const on = all().filter(c => c.state === 'on' && hit(c)).sort((a, b) => (ms(b.last?.at) || Infinity) - (ms(a.last?.at) || Infinity));
   const row = c => {
-    const l = c.last, u = unread(c), text = !l ? 'Say hello' : l.gone ? 'Message deleted' : (l.from === me() ? 'You: ' : c.group ? first(l.from) + ': ' : '') + l.text;
+    const l = c.last, u = unread(c), text = !l ? 'Say hello' : l.gone ? 'Message deleted' : (l.from === me() ? 'You: ' : c.group ? first(l.from) + ': ' : '') + lastText(c);
     const b = h('button', { className: `row${c.id === cur ? ' on' : ''}${u ? ' new' : ''}`, onclick: () => open(c.id) }, mark(c), h('span', { className: 'grow' }, h('b', { className: 'clip', textContent: title(c) }), h('span', { className: 'sub clip', textContent: text })), l && h('time', { textContent: when(ms(l.at)) }), muted(c) && h('span', { className: 'quiet' }, icon('quiet'), h('span', { className: 'sr', textContent: 'Muted' })), u && h('span', { className: 'dot' }, h('span', { className: 'sr', textContent: 'Unread' })));
     return b;
   };
   const tip = (i, t, x) => h('button', { className: 'row tip', onclick: () => account() }, h('span', { className: 'badge' }, icon(i)), h('span', { className: 'grow' }, h('b', { textContent: t }), h('span', { className: 'sub', textContent: x })), icon('next'));
+  if (user && !VLock.isOpen) { out.length = 0; out.push(html(VLock.gate('Save a recovery code, and your messages are locked. Only the people in a chat can read them. Not even vLin Labs can.'))); $('rows').replaceChildren(...out); $('status').hidden = true; paintAccount(); return; }
   if (status === 'out' || status === 'offline') out.push(tip('user', 'This is a preview', 'Sign in to message your own friends'));
   if (user && !user.emailVerified) out.push(tip('mail', 'Confirm your email', 'Then you can add and message friends'));
   if (asks.length) out.push(h('h2', { textContent: 'Friend requests' }), ...asks.map(c => h('div', { className: 'row' }, face(c.uid), h('span', { className: 'grow' }, h('b', { className: 'clip', textContent: nameOf(c.uid) }), h('span', { className: 'sub clip', textContent: people.get(c.uid)?.email || '' })), h('button', { className: 'round', 'aria-label': `Options for ${nameOf(c.uid)}’s request`, onclick: () => askMenu(c) }, icon('x')), h('button', { className: 'btn small primary', textContent: 'Accept', onclick: () => accept(c) }))));
@@ -514,10 +516,12 @@ function watch() {
   if (typeof stopMsgs === 'function') stopMsgs(); const id = cur; let fresh = limit === 60;
   if (demo()) { stopMsgs = null; msgs = demoMsgs[id] || []; return paint(true); }
   stopMsgs = 'wait'; const { query: qy, collection, orderBy, limit: lim, onSnapshot } = fb;
-  stopMsgs = onSnapshot(qy(collection(db, 'apps', 'say', kind(id), id, 'messages'), orderBy('at', 'desc'), lim(limit)), { includeMetadataChanges: true }, snap => {
-    if (cur !== id) return;
+  let turn = 0;
+  stopMsgs = onSnapshot(qy(collection(db, 'apps', 'say', kind(id), id, 'messages'), orderBy('at', 'desc'), lim(limit)), { includeMetadataChanges: true }, async snap => {
+    const n = ++turn, list = await Promise.all(snap.docs.map(d => openMsg(id, { id: d.id, ...d.data({ serverTimestamps: 'estimate' }), wait: d.metadata.hasPendingWrites })));
+    if (cur !== id || n !== turn) return;
     const top = msgs.at(-1)?.id;
-    msgs = snap.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }), wait: d.metadata.hasPendingWrites })).reverse(); msgs.forEach(m => meet(m.from));
+    msgs = list.reverse(); msgs.forEach(m => meet(m.from));
     hasMore = snap.size === limit; paint(fresh || (msgs.at(-1)?.id !== top && msgs.at(-1)?.from === me())); fresh = false; read();
     if (seek) { if (msgs.some(m => m.id === seek)) point(seek); else if (!snap.metadata.fromCache) { seek = ''; toast('That message isn’t here anymore.'); } }
   }, e => { if (cur === id) problem(e); });
@@ -533,8 +537,60 @@ function read() {
 const kind = id => chats.get(id)?.group ? 'groups' : 'chats';
 const chatRef = id => fb.doc(db, 'apps', 'say', kind(id), id), msgRef = (c, id) => fb.doc(db, 'apps', 'say', kind(c), c, 'messages', id);
 const savePriv = p => { if (user) fb.setDoc(fb.doc(db, 'apps', 'say', 'users', me()), p, { merge: true }).catch(problem); };
-const MSG = { 'permission-denied': 'That was not allowed. This chat may have ended.', unavailable: 'No connection. Try again.' };
-function problem(e) { console.warn('Say:', e?.code || e); toast(MSG[e?.code] || 'That did not work. Try again.'); }
+const MSG = { 'say/too-long': 'That message is too long. Send it in parts.', 'permission-denied': 'That was not allowed. This chat may have ended.', unavailable: 'No connection. Try again.' };
+function problem(e) { if (e?.code === 'say/not-ready') return notReady(e.who); console.warn('Say:', e?.code || e); toast(MSG[e?.code] || 'That did not work. Try again.'); }
+
+/* ---------- locked messages ----------
+   A message is locked on this device with a fresh key, and that key is handed to each person in the chat, locked so
+   only they can open it. All of it sits in "text" (v1.…). A plan keeps its time readable, so it can be found by date;
+   what and where are locked. "last" holds no words: the newest message itself is opened for the list. */
+const LOCKED = 'This message was locked before you could open it here.', isShut = v => String(v || '').startsWith('v1.');
+const opened = new Map(), place = (c, id, from) => `say/${c}/${id}/${from}`;
+const peopleIn = c => c.group ? c.members : [me(), c.uid];
+/* Everyone's public key, and who hasn't saved a recovery code yet. */
+async function keysOf(c) {
+  const ids = peopleIn(c).filter(x => x !== me()), pubs = await Promise.all(ids.map(VLock.pubOf));
+  return { pubs: pubs.filter(Boolean), missing: ids.filter((_, i) => !pubs[i]) };
+}
+async function lockText(c, id, text, plan) {
+  const { pubs, missing } = await keysOf(c);
+  if (!pubs.length && missing.length) throw { code: 'say/not-ready', who: missing };
+  if (c.group && missing.length) toast(`${missing.map(first).join(', ')} won’t see this. They haven’t saved a recovery code yet.`);
+  const s = await VLock.sealFor(pubs, place(c.id, id, me()), { t: text, ...(plan ? { w: plan.what, p: plan.where } : {}) });
+  if (s.length > 12000) throw { code: 'say/too-long' };
+  return { text: s, ...(plan ? { plan: { what: 'Plan', at: plan.at, where: '' } } : {}) };
+}
+async function openMsg(chatId, m) {
+  if (!isShut(m.text)) return m;
+  const k = place(chatId, m.id, m.from) + m.text; if (!opened.has(k)) opened.set(k, VLock.openFor(m.text, place(chatId, m.id, m.from)));
+  const v = await opened.get(k); if (!v) return { ...m, text: LOCKED, shut: true, ...(m.plan ? { plan: { ...m.plan, what: 'Locked plan' } } : {}) };
+  return { ...m, text: v.t, ...(m.plan ? { plan: { ...m.plan, what: v.w || 'Plan', where: v.p || '' } } : {}) };
+}
+/* The list shows the newest message, opened from the message itself. */
+const lastSeen = new Map();
+function lastText(c) {
+  const l = c.last; if (!l || l.gone || l.text || demo()) return l?.text || '';
+  const k = `${c.id}/${l.id}/${ms(l.edited)}`, v = lastSeen.get(k); if (v !== undefined) return v;
+  lastSeen.set(k, ''); const now = session;
+  fb.getDoc(msgRef(c.id, l.id)).then(d => d.exists() ? openMsg(c.id, { id: l.id, ...d.data() }) : { text: 'Message deleted' }).then(m => { if (now !== session) return; lastSeen.set(k, m.text); render(); }, () => lastSeen.delete(k));
+  return '';
+}
+/* Locks your own messages from before the lock, once everyone in that chat can open them. Each person's Say does their own. */
+let locking = false;
+async function lockOld() {
+  if (locking || !user?.emailVerified || !VLock.isOpen || !navigator.onLine) return; locking = true; const now = session;
+  try {
+    for (const c of all().filter(c => c.state === 'on')) {
+      const done = `locked.${c.id}`, { missing } = await keysOf(c); if (now !== session) break;
+      if (missing.length || ls.get(done) === VLock.kid) continue;
+      const mine = (await fb.getDocsFromServer(fb.query(msgsOf(c.id), fb.where('from', '==', me())))).docs; let whole = true;
+      for (const d of mine) { const m = d.data(); if (isShut(m.text)) continue; if (now !== session) return; try { await fb.updateDoc(d.ref, await lockText(c, d.id, m.text, m.plan)); } catch (e) { whole = false; console.warn('Say lock:', e?.code || e?.name); } }
+      if (c.last?.from === me() && c.last.text) await fb.setDoc(chatRef(c.id), { last: { ...c.last, text: '' } }, { mergeFields: ['last'] }).catch(() => { whole = false; });
+      if (whole) ls.set(done, VLock.kid);
+    }
+  } catch (e) { console.warn('Say lock:', e?.code || e?.name); } finally { locking = false; }
+}
+let lockT; const lockSoon = () => { clearTimeout(lockT); lockT = setTimeout(lockOld, 3000); };
 
 /* A slip for the notification sender, which checks it against the real chat before telling anyone. */
 function slip(kind, c) { if (user) fb.setDoc(fb.doc(db, 'users', me(), 'notify_outbox', `say_${kind}_${c.id}`), { app: 'say', kind, chat: c.id, group: !!c.group }).catch(() => {}); }
@@ -543,16 +599,23 @@ function send(text, extra = {}) {
   const c = chat(); if (!c || !text) return;
   const last = { from: me(), text: text.slice(0, 200) };
   if (demo()) { const m = { id: 'x' + Date.now(), from: 'me', text, at: Date.now(), hearts: {}, ...extra }; demoMsgs[cur].push(m); c.last = { ...last, id: m.id, at: m.at }; msgs = demoMsgs[cur]; paint(true); return render(); }
-  const id = fb.doc(fb.collection(db, 'apps', 'say', kind(c.id), c.id, 'messages')).id, at = fb.serverTimestamp(), b = fb.writeBatch(db), chatId = c.id;
-  b.set(msgRef(c.id, id), { from: me(), text, at, ...extra }); b.set(chatRef(c.id), { last: { ...last, id, at } }, { mergeFields: ['last'] });
-  b.commit().then(() => slip('message', c)).catch(e => { e?.code === 'permission-denied' && Object.keys(extra).length ? toast(NEWRULES) : problem(e); if (!extra.plan && cur === chatId && !box.value && !editing) { box.value = text; grow(); } }); /* a refused message goes back in the box */
+  const id = fb.doc(msgsOf(c.id)).id, at = fb.serverTimestamp(), chatId = c.id, { plan, ...more } = extra;
+  sending = sending.then(async () => {
+    const body = await lockText(c, id, text, plan), b = fb.writeBatch(db);
+    b.set(msgRef(c.id, id), { from: me(), at, ...more, ...body }); b.set(chatRef(c.id), { last: { from: me(), text: '', id, at } }, { mergeFields: ['last'] });
+    b.commit().then(() => slip('message', c)).catch(back); /* not waited for: offline, it goes out later */
+  }).catch(back);
+  function back(e) { e?.code === 'permission-denied' && text.length > 1500 ? toast(MSG['say/too-long']) : problem(e); if (!plan && cur === chatId && !box.value && !editing) { box.value = text; grow(); } } /* a refused message goes back in the box */
 }
+let sending = Promise.resolve(); /* one at a time, so they arrive in the order they were written */
 function saveEdit(m, text, extra = {}) {
   if (text === m.text) return; const c = chat(), isLast = c.last?.id === m.id;
   if (demo()) { Object.assign(m, extra, { text, edited: true }); if (isLast) c.last.text = text; paint(); return render(); }
-  const b = fb.writeBatch(db); b.update(msgRef(c.id, m.id), { text, edited: true, ...extra });
-  if (isLast) b.set(chatRef(c.id), { last: { ...c.last, text: text.slice(0, 200) } }, { mergeFields: ['last'] });
-  b.commit().catch(e => e?.code === 'permission-denied' && extra.plan ? toast(NEWRULES) : problem(e));
+  lockText(c, m.id, text, extra.plan).then(body => {
+    const b = fb.writeBatch(db); b.update(msgRef(c.id, m.id), { ...body, edited: true });
+    if (isLast) b.set(chatRef(c.id), { last: { ...c.last, text: '', edited: fb.Timestamp.now() } }, { mergeFields: ['last'] });
+    return b.commit();
+  }).catch(problem);
 }
 function remove(m) {
   const c = chat(), isLast = c.last?.id === m.id, last = { ...c.last, text: '', gone: true }; if (editing === m) stopEdit();
@@ -614,8 +677,8 @@ function msgMenu(m) {
     !m.wait && act('heart', m.hearts?.[me()] ? 'Remove heart' : 'Heart', '', () => heart(m)),
     !m.wait && act('keep', priv.kept?.[m.id] ? 'Stop keeping' : 'Keep', priv.kept?.[m.id] ? '' : 'Only you can see what you keep', () => keep(m)),
     m.plan && act('cal', 'Add to calendar', '', () => calendar(m)),
-    act('copy', 'Copy', '', () => copy(m.text, 'Copied')),
-    mine && !m.wait && act('edit', 'Edit', '', () => startEdit(m)),
+    !m.shut && act('copy', 'Copy', '', () => copy(m.text, 'Copied')),
+    mine && !m.wait && !m.shut && act('edit', 'Edit', '', () => startEdit(m)),
     mine && act('trash', 'Delete', chat()?.group ? 'Removes it for everyone' : 'Removes it for both of you', () => remove(m), 'red')),
     note(`${date(t)}, ${clock(t)}${m.edited ? ' · Edited' : ''}`));
 }
@@ -631,6 +694,8 @@ const blockAsk = c => confirm_(`Block ${nameOf(c.uid)}?`, 'They can’t message 
 const askMenu = c => sheet(nameOf(c.uid), note('They aren’t told if you decline or block.'), grp(act('x', 'Decline', '', () => drop(c, 'Request declined')), it('off', 'Block', '', () => blockAsk(c), 'red')));
 const sentMenu = c => sheet(nameOf(c.uid), note('They haven’t answered yet.'), grp(act('x', 'Cancel request', '', () => drop(c, 'Request canceled'), 'red')));
 
+const notReady = who => { const n = first(who[0]); sheet(`${n} isn’t ready yet`, note(`Messages are locked so only the two of you can read them. First, ${n} needs to open Say and save a recovery code. It takes a minute.`), h('button', { className: 'btn primary wide', textContent: `Ask ${n} to open Say`, onclick: () => share({ title: 'Say', text: 'Open Say and save your recovery code, so I can message you.', url: APP_URL }, 'Link copied') })); };
+
 /* ---------- reply, keep, find, mute and plans ---------- */
 const NEWRULES = 'Replies and plans need the newest Firestore rules.';
 const msgsOf = id => fb.collection(db, 'apps', 'say', kind(id), id, 'messages');
@@ -641,7 +706,7 @@ function original(m) {
   if (origs.has(m.reply)) return origs.get(m.reply);
   if (demo()) return null;
   const id = m.reply, c = cur; origs.set(id, undefined);
-  fb.getDoc(msgRef(c, id)).then(d => { if (cur !== c) return; origs.set(id, d.exists() ? { id, ...d.data() } : null); if (d.exists()) meet(d.data().from); paint(); }, () => { if (cur === c) origs.delete(id); });
+  fb.getDoc(msgRef(c, id)).then(d => { if (cur !== c) return; if (!d.exists()) origs.set(id, null); if (d.exists()) { meet(d.data().from); openMsg(c, { id, ...d.data() }).then(o => { if (cur === c) { origs.set(id, o); paint(); } }); } else paint(); }, () => { if (cur === c) origs.delete(id); });
 }
 const excerpt = o => o ? o.text.slice(0, 200) : o === null ? 'Message deleted' : 'Earlier message';
 function quoted(m) {
@@ -679,7 +744,7 @@ async function keptSheet(only) {
     rows.push(...(await Promise.all(part.map(async ([id, k]) => {
       let m = null, missing = false;
       if (demo()) m = demoMsgs[k.c]?.find(x => x.id === id);
-      else try { const d = await fb.getDoc(msgRef(k.c, id)); m = d.exists() ? { id, ...d.data() } : null; missing = !m && !d.metadata.fromCache; } catch {}
+      else try { const d = await fb.getDoc(msgRef(k.c, id)); m = d.exists() ? await openMsg(k.c, { id, ...d.data() }) : null; missing = !m && !d.metadata.fromCache; } catch {}
       if (missing) { delete priv.kept?.[id]; savePriv({ kept: { [id]: fb.deleteField() } }); }
       if (!m) return null; meet(m.from); const c = chats.get(k.c);
       return h('button', { className: 'it', onclick: () => { dlg.close(); tab('chats'); open(k.c); jump(id, k.at); } }, h('span', {}, h('span', { className: 'keep', textContent: m.text }), h('small', { textContent: `${m.from === me() ? 'You' : nameOf(m.from)}${c.group ? ` in ${c.name}` : m.from === me() ? ` to ${first(c.uid)}` : ''}, ${date(k.at)}` })));
@@ -760,8 +825,8 @@ function planSheet(m) {
 /* The next plan stays under the chat's name until its day is over. */
 function watchPlans() {
   stopPlans?.(); stopPlans = null; plans = []; paintStrip(); if (demo()) return; const id = cur, today = new Date(); today.setHours(0, 0, 0, 0);
-  stopPlans = fb.onSnapshot(fb.query(msgsOf(id), fb.where('plan.at', '>=', fb.Timestamp.fromDate(today)), fb.orderBy('plan.at'), fb.limit(5)), { includeMetadataChanges: true }, s => {
-    if (cur !== id) return; plans = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }), wait: d.metadata.hasPendingWrites })); paintStrip();
+  stopPlans = fb.onSnapshot(fb.query(msgsOf(id), fb.where('plan.at', '>=', fb.Timestamp.fromDate(today)), fb.orderBy('plan.at'), fb.limit(5)), { includeMetadataChanges: true }, async s => {
+    const list = await Promise.all(s.docs.map(d => openMsg(id, { id: d.id, ...d.data({ serverTimestamps: 'estimate' }), wait: d.metadata.hasPendingWrites }))); if (cur !== id) return; plans = list; paintStrip();
   }, e => console.warn('Say:', e));
 }
 function paintStrip() {
@@ -830,7 +895,7 @@ function addSheet(c) {
     if (demo()) { dlg.close(); return change(c, { members: [...c.members, ...ids] }, 'Added to the group'); }
     b.disabled = true; await addPeople(chatRef(c.id), ids); dlg.close();
   } });
-  sheet('Add people', note('They’ll be able to read earlier messages in this group.'), pick.el, b);
+  sheet('Add people', note('They’ll see messages sent after you add them, not earlier ones.'), pick.el, b);
 }
 function renameGroup(c) {
   const i = h('input', { value: c.name, maxLength: 60, autocomplete: 'off', required: true });
@@ -944,11 +1009,12 @@ const myFace = () => h('span', { className: 'avatar', 'aria-hidden': 'true' }, (
   /^https:\/\//.test(user.photoURL || '') && h('img', { alt: '', referrerPolicy: 'no-referrer', onerror() { this.remove(); }, src: user.photoURL }));
 /* Green only when everything written here has reached the account. */
 const settled = () => loaded && online && navigator.onLine && !trouble && !Object.values(unsent).some(Boolean);
-const syncLine = () => warning() ? h('p', { className: 'sub', textContent: warning() }) : settled() ? h('p', { className: 'ready' }, icon('check'), 'Synced to your account') : h('p', { className: 'sub', textContent: 'Syncing…' });
+const syncLine = () => user && !VLock.isOpen ? h('p', { className: 'sub', textContent: VLock.status() || 'Syncing…' }) : warning() ? h('p', { className: 'sub', textContent: warning() }) : settled() ? h('p', { className: 'ready' }, icon('check'), 'Synced and locked') : h('p', { className: 'sub', textContent: 'Syncing…' });
+const bits = s => { const e = document.createElement('template'); e.innerHTML = s; return [...e.content.children]; }; /* only ever given fixed text */
 function accountKids() {
   if (user) return [h('div', { className: 'author' }, myFace(), h('span', { className: 'grow' }, h('b', { className: 'clip', textContent: user.displayName || user.email }), user.displayName && h('span', { className: 'sub clip', textContent: user.email }))),
     !user.emailVerified ? btn('Confirm your email', () => account(), 'primary') : h('div', { id: 'syncLine', role: 'status' }, syncLine()),
-    btn('Change name', rename), btn('Sign out', signOut)];
+    ...bits(VLock.html()), btn('Change name', rename), btn('Sign out', signOut), ...bits(VLock.removeHtml())];
   if (status === 'offline') return [h('p', { className: 'sub', textContent: 'Connect to the internet to sign in.' }), btn('Try again', initFirebase)];
   if (status === 'loading') return [h('p', { className: 'sub', textContent: 'Checking your account…' })];
   return [h('p', { className: 'sub', textContent: 'Message your friends on all your devices. The same account works in the other vLin Labs apps.' }), btn('Sign in or create account', () => account(), 'primary')];
@@ -957,7 +1023,7 @@ const stats = () => { const on = all().filter(c => c.state === 'on'); const n = 
 function paintAccount() {
   if (!$('account')) return;
   /* Redrawn only when it changes, so the photo doesn't flicker with every message. */
-  const now = JSON.stringify([status, user?.uid, user?.displayName, user?.email, user?.photoURL, user?.emailVerified]), line = $('syncLine');
+  const now = JSON.stringify([VLock.state, status, user?.uid, user?.displayName, user?.email, user?.photoURL, user?.emailVerified]), line = $('syncLine');
   if (now !== drawn) { drawn = now; $('account').replaceChildren(...accountKids()); }
   else if (line) { const l = syncLine(); if (line.textContent !== l.textContent) line.replaceChildren(l); }
   $('stats').replaceChildren(...stats());
@@ -975,7 +1041,7 @@ function paintMe() {
     ...(iphone ? [lbl('Add to your Home Screen'), h('section', { className: 'card' }, note('In Safari, tap Share, then Add to Home Screen. Say opens full screen like an app.'))] : []),
     lbl('Help us improve'), h('section', { className: 'card stack' }, h('p', { className: 'sub' }, 'Have ideas to make the app better? Share your feedback and contact us at ', h('a', { href: FEEDBACK, textContent: VLIN_LABS.email })), h('a', { className: 'btn wide', href: FEEDBACK, textContent: 'Share feedback' })),
     lbl('More from vLin Labs'), h('a', { className: 'row', target: '_blank', rel: 'noopener', href: VLIN_LABS.url }, html(appIcon(VLIN_LABS)), h('span', { className: 'grow' }, h('b', { textContent: 'vLin Labs' }), h('span', { className: 'sub', textContent: 'See all our apps' })), icon('out')),
-    lbl('Your data'), h('section', { className: 'card stack' }, note('Only the people in a chat can open its messages in the app. Signing out removes them from this device.'), PREVIEW ? '' : btn('Save a copy of your chats', exportAll), h('button', { id: 'blocked', className: 'btn wide', onclick: blockedSheet }), btn('Privacy', privacy)),
+    lbl('Your data'), h('section', { className: 'card stack' }, note('Messages are locked on your device. Only the people in a chat can read them, not vLin Labs. Signing out removes them from this device.'), PREVIEW ? '' : btn('Save a copy of your chats', exportAll), h('button', { id: 'blocked', className: 'btn wide', onclick: blockedSheet }), btn('Privacy', privacy)),
     h('details', { className: 'card about' }, h('summary', {}, 'About Say', icon('chev')), h('div', { className: 'more stack' }, note('A quiet place to message friends, one conversation at a time.'), note(`Version ${VERSION}.`), btn('Share Say', () => share({ title: 'Say', text: 'Say, a quiet place to message friends.', url: APP_URL }, 'Link copied')))),
     h('section', { className: 'card support' }, h('h2', { textContent: 'Support Say' }), h('p', { textContent: 'Say is free to use. If it has helped you, a gift of any size helps us keep making it better.' }), h('a', { className: 'btn primary', href: VLIN_SUPPORT.venmo, target: '_blank', rel: 'noopener' }, icon('heart'), 'Support on Venmo'), h('a', { className: 'btn', href: VLIN_SUPPORT.github, target: '_blank', rel: 'noopener' }, html('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>'), 'GitHub Sponsors')),
     h('p', { className: 'foot' }, html('<svg class="logo" viewBox="0 0 180 180" style="stroke:none" aria-hidden="true"><use href="#logo"/></svg>'), 'Say by vLin Labs, © 2026'));
@@ -1000,19 +1066,19 @@ async function exportAll() {
   try {
     const parts = [];
     for (const c of list) {
-      const rows = demo() ? demoMsgs[c.id] : (await fb.getDocs(fb.query(fb.collection(db, 'apps', 'say', kind(c.id), c.id, 'messages'), fb.orderBy('at')))).docs.map(d => d.data({ serverTimestamps: 'estimate' }));
+      const rows = demo() ? demoMsgs[c.id] : (await fb.getDocs(fb.query(fb.collection(db, 'apps', 'say', kind(c.id), c.id, 'messages'), fb.orderBy('at')))).docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) })); if (!demo()) for (let i = 0; i < rows.length; i++) rows[i] = await openMsg(c.id, rows[i]);
       parts.push(`${title(c)}\n\n` + rows.map(m => `[${new Date(ms(m.at)).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}] ${m.from === me() ? 'You' : nameOf(m.from)}: ${m.text}`).join('\n'));
     }
     const a = h('a', { href: URL.createObjectURL(new Blob([parts.join('\n\n----------\n\n') + '\n'], { type: 'text/plain' })), download: 'Say chats.txt' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); toast('Chats exported');
   } catch (e) { problem(e); }
 }
 function privacy() {
-  sheet('Privacy', note('Your messages are stored with Google Firebase. Access rules let only the people in a chat open it in the app. Anyone added to a group can read its earlier messages.'),
-    note('They are encrypted in transit and on Google’s servers, but not end to end, so vLin Labs could technically reach them while running the service.'),
-    note('Say stores your name and email so friends can add you. Someone signed in who already knows your exact email, or has your invite link, can see your name and email. There are no ads and no analytics, and your messages are never sold.'),
-    note('If you turn on notifications, they show who wrote, never what they wrote.'),
-    note('Only you can see what you keep or mute.'),
-    note('Deleting a message removes it for everyone in the chat. Removing a friend hides the chat but does not erase it, so delete messages first if you want them gone. Signing out clears chats from this device.'));
+  sheet('Privacy', note('Messages are locked on your device before they’re sent. Only the people in the chat can open them. vLin Labs can’t, and neither can Google, which stores them.'),
+    note('Someone added to a group sees messages from then on, not earlier ones. Messages from before January 2, 2027 are locked when the person who wrote them next opens Say, once everyone in that chat has saved a recovery code.'),
+    note('We can still see your name and email, who your friends are, group names, when messages were sent, hearts, and the time of a plan and who’s going. There are no ads and no analytics, and your information is never sold.'),
+    note('Someone signed in who already knows your exact email, or has your invite link, can see your name and email. Notifications show who wrote, never what they wrote.'),
+    note('Deleting a message removes it for everyone in the chat. Removing a friend hides the chat but does not erase it, so delete messages first if you want them gone.'),
+    h('a', { className: 'btn wide', href: 'privacy.html', textContent: 'Read the full privacy policy' }));
 }
 const darkQuery = matchMedia('(prefers-color-scheme:dark)');
 function applyLook() {
@@ -1053,6 +1119,7 @@ function account(why, mode = 'in') {
       else if (mode === 'up') { const r = await fb.createUserWithEmailAndPassword(auth, m, pw.lastChild.value); await fb.updateProfile(r.user, { displayName: name.lastChild.value.trim() }); await fb.sendEmailVerification(r.user).catch(() => {}); render(); account(); }
       else { await fb.sendPasswordResetEmail(auth, m); account('If that email has an account, a link is on its way.'); }
     }); } }, name, email, pw, err, h('button', { className: 'btn primary wide', textContent: T[1] })),
+    h('p', { className: 'sub', style: 'text-align:center;margin-top:14px' }, h('a', { href: 'privacy.html', textContent: 'Privacy policy' })),
     h('div', { className: 'swaps' }, ...(mode === 'in' ? [swap('up', 'New here? Create an account'), swap('reset', 'Forgot password?')] : [swap('in', 'Back to sign in')])));
 }
 async function checkVerified(say) {
@@ -1072,15 +1139,23 @@ async function initFirebase() {
   starting = false;
 }
 const clearCache = async () => { try { await fb.terminate(db); await fb.clearIndexedDbPersistence(db); } catch {} };
+VLock.onchange = s => {
+  if (!user) return;
+  if (s === 'open') { if (!stops.length) listen(); } else { stopAll(); session++; if (cur) close(); chats = new Map(); people = new Map(); priv = {}; loaded = false; opened.clear(); lastSeen.clear(); }
+  render();
+};
+VLock.onleave = () => { stopAll(); session++; ls.set('in', null); };
 async function onUser(u) {
-  const had = ls.get('in'); VNotify.user(u && { uid: u.uid, token: () => u.getIdToken() });
+  const had = ls.get('in'); if (!u) await VLock.user(null); VNotify.user(u && { uid: u.uid, token: () => u.getIdToken() });
   if (!u && had) { /* signed out here or in another vLin Labs app: leave nothing on this device */
     ls.set('in', null); ls.set('drafts', null); stopAll(); await clearCache(); return location.replace(location.pathname + (pending ? '?add=' + pending : ''));
   }
   stopAll(); session++; if (cur) close(); user = u; status = u ? 'in' : 'out'; trouble = '';
   if (!u) { if (!chats.size) loadDemo(); render(); if (cur) head(); if (pending) account('Sign in to add your friend.'); return; }
   ls.set('in', '1'); if (dlg.open && u.emailVerified) { dlg.close(); toast('Signed in'); }
-  chats = new Map(); people = new Map(); priv = {}; altar = []; loaded = false; unsent = {}; render(); listen();
+  chats = new Map(); people = new Map(); priv = {}; altar = []; loaded = false; unsent = {}; opened.clear(); lastSeen.clear();
+  VLock.user({ uid: u.uid, email: u.email || '', name: u.displayName || '', verified: u.emailVerified, token: () => u.getIdToken() });
+  render(); if (VLock.isOpen) listen();
 }
 function stopAll() { stops.forEach(s => s()); stops = []; if (typeof stopMsgs === 'function') stopMsgs(); stopMsgs = null; }
 const publishMe = () => fb.setDoc(personRef(me()), { name: (user.displayName || user.email).slice(0, 60), email: myEmail(), at: fb.serverTimestamp() });
@@ -1107,7 +1182,7 @@ function listen() {
     if (cur && chats.get(cur)?.state !== 'on') goBack();
     if (snap.size || online) loaded = true;
     render(); if (cur) { paint(); read(); } follow();
-    if (online) useInvite();
+    if (online) { useInvite(); lockSoon(); }
   }, bad));
   stops.push(onSnapshot(qy(collection(db, 'apps', 'say', 'groups'), where('members', 'array-contains', uid)), { includeMetadataChanges: true }, snap => {
     if (!ok()) return; groupsOff = false; unsent.groups = snap.metadata.hasPendingWrites;
@@ -1125,7 +1200,7 @@ function listen() {
 async function signOut() {
   const go = async () => { ls.set('drafts', null); stopAll(); try { await fb.signOut(auth); } catch { return toast('Could not sign out. Try again.'); } };
   const sent = await Promise.race([fb.waitForPendingWrites(db).then(() => true, () => false), new Promise(r => setTimeout(r, 2500, false))]);
-  confirm_('Sign out?', (sent ? '' : 'Some messages haven’t been sent yet and will be lost. ') + 'This also signs you out of the other vLin Labs apps in this browser.', 'Sign out', go);
+  if (await VLock.leave((sent ? '' : 'Some messages haven’t been sent yet and will be lost. ') + 'This also signs you out of the other vLin Labs apps in this browser.')) go();
 }
 
 /* ---------- start ---------- */
