@@ -276,6 +276,7 @@ button.setting { width: 100%; text-align: left; flex-wrap: nowrap; }
 }
 @media (pointer: coarse) and (min-width: 800px) { .dock { visibility: visible !important; } }
 </style>
+<script src="notify.js?v=1" data-app="say"></script>
 </head>
 <body>
 <svg hidden><defs>
@@ -504,13 +505,16 @@ const savePriv = p => { if (user) fb.setDoc(fb.doc(db, 'apps', 'say', 'users', m
 const MSG = { 'permission-denied': 'That was not allowed. This chat may have ended.', unavailable: 'No connection. Try again.' };
 function problem(e) { console.warn('Say:', e?.code || e); toast(MSG[e?.code] || 'That did not work. Try again.'); }
 
+/* A slip for the notification sender, which checks it against the real chat before telling anyone. */
+function slip(kind, c) { if (user) fb.setDoc(fb.doc(db, 'users', me(), 'notify_outbox', `say_${kind}_${c.id}`), { app: 'say', kind, chat: c.id, group: !!c.group }).catch(() => {}); }
+
 function send(text) {
   const c = chat(); if (!c || !text) return;
   const last = { from: me(), text: text.slice(0, 200) };
   if (demo()) { const m = { id: 'x' + Date.now(), from: 'me', text, at: Date.now(), hearts: {} }; demoMsgs[cur].push(m); c.last = { ...last, id: m.id, at: m.at }; msgs = demoMsgs[cur]; paint(true); return render(); }
   const id = fb.doc(fb.collection(db, 'apps', 'say', kind(c.id), c.id, 'messages')).id, at = fb.serverTimestamp(), b = fb.writeBatch(db), chatId = c.id;
   b.set(msgRef(c.id, id), { from: me(), text, at }); b.set(chatRef(c.id), { last: { ...last, id, at } }, { mergeFields: ['last'] });
-  b.commit().catch(e => { problem(e); if (cur === chatId && !box.value && !editing) { box.value = text; grow(); } }); /* a refused message goes back in the box */
+  b.commit().then(() => slip('message', c)).catch(e => { problem(e); if (cur === chatId && !box.value && !editing) { box.value = text; grow(); } }); /* a refused message goes back in the box */
 }
 function saveEdit(m, text) {
   if (text === m.text) return; const c = chat(), isLast = c.last?.id === m.id;
@@ -675,14 +679,17 @@ function block(c) {
 async function ask(uid, p) {
   if (uid === me()) throw Error('That is your own account.');
   people.set(uid, p); const id = pairId(me(), uid), ref = chatRef(id);
-  return fb.runTransaction(db, async t => {
+  let fresh = false;
+  const done = await fb.runTransaction(db, async t => {
     const s = await t.get(ref), d = s.exists() ? s.data() : null;
-    if (!d) { t.set(ref, { members: [me(), uid].sort(), by: me(), state: 'asked', at: fb.serverTimestamp() }); return 'Request sent'; }
+    if (!d) { t.set(ref, { members: [me(), uid].sort(), by: me(), state: 'asked', at: fb.serverTimestamp() }); fresh = true; return 'Request sent'; }
     if (d.state === 'on') throw Error('You’re already friends.');
     if (d.state === 'blocked') throw Error(d.by === me() ? 'You blocked this person. Unblock them under Me first.' : 'You can’t add this person.');
     if (d.by === me()) throw Error('You already sent them a request.');
     t.update(ref, { state: 'on' }); return `You and ${p.name.split(' ')[0]} are friends`;
   });
+  if (fresh) slip('request', { id });
+  return done;
 }
 const personRef = id => fb.doc(db, 'apps', 'say', 'people', id);
 /* One person by exact email. The rules allow no lists, so members can't be browsed. */
@@ -720,6 +727,15 @@ function friendSheet() {
   i.focus();
 }
 /* ?add=<uid> from an invite link. Held until the person is signed in, then confirmed by them. */
+/* Tapping a notification opens its chat, as soon as the chat is here: #chat-{id} */
+let wanted = '';
+function follow() {
+  const id = location.hash.match(/^#chat-([\w-]+)$/)?.[1];
+  if (id) { wanted = id; history.replaceState(history.state, '', location.pathname); }
+  if (!user || !wanted || chats.get(wanted)?.state !== 'on') return;
+  const next = wanted; wanted = ''; if (dlg.open) dlg.close(); tab('chats'); if (cur !== next) open(next);
+}
+addEventListener('hashchange', follow);
 let pending = new URLSearchParams(location.search).get('add') || '';
 if (!/^[\w-]{6,128}$/.test(pending)) pending = '';
 if (location.search) try { history.replaceState(history.state, '', location.pathname); } catch {}
@@ -770,6 +786,7 @@ function paintMe() {
   $('me').replaceChildren(h('header', { className: 'head' }, h('div', {}, h('h1', { textContent: 'Me' }), h('p', { className: 'sub', textContent: 'Progress and settings' }))),
     h('div', { className: 'stats', id: 'stats' }), lbl('Account'), h('section', { className: 'card stack', id: 'account' }),
     lbl('Settings'), h('section', { className: 'card' }, row_('Appearance', seg('theme', ls.get('theme') || 'auto', [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']], 'Appearance')), row_('Text size', seg('size', ls.get('size') || 'm', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']], 'Text size')), sw),
+    h('div', { id: 'notify', innerHTML: VNotify.html() }),
     ...(iphone ? [lbl('Add to your Home Screen'), h('section', { className: 'card' }, note('In Safari, tap Share, then Add to Home Screen. Say opens full screen like an app.'))] : []),
     lbl('Help us improve'), h('section', { className: 'card stack' }, h('p', { className: 'sub' }, 'Have ideas to make the app better? Share your feedback and contact us at ', h('a', { href: FEEDBACK, textContent: VLIN_LABS.email })), h('a', { className: 'btn wide', href: FEEDBACK, textContent: 'Share feedback' })),
     lbl('More from vLin Labs'), h('a', { className: 'row', target: '_blank', rel: 'noopener', href: VLIN_LABS.url }, html(appIcon(VLIN_LABS)), h('span', { className: 'grow' }, h('b', { textContent: 'vLin Labs' }), h('span', { className: 'sub', textContent: 'See all our apps' })), icon('out')),
@@ -808,6 +825,7 @@ function privacy() {
   sheet('Privacy', note('Your messages are stored with Google Firebase. Access rules let only the people in a chat open it in the app. Anyone added to a group can read its earlier messages.'),
     note('They are encrypted in transit and on Google’s servers, but not end to end, so vLin Labs could technically reach them while running the service.'),
     note('Say stores your name and email so friends can add you. Someone signed in who already knows your exact email, or has your invite link, can see your name and email. There are no ads and no analytics, and your messages are never sold.'),
+    note('If you turn on notifications, they show who wrote, never what they wrote.'),
     note('Deleting a message removes it for everyone in the chat. Removing a friend hides the chat but does not erase it, so delete messages first if you want them gone. Signing out clears chats from this device.'));
 }
 const darkQuery = matchMedia('(prefers-color-scheme:dark)');
@@ -869,7 +887,7 @@ async function initFirebase() {
 }
 const clearCache = async () => { try { await fb.terminate(db); await fb.clearIndexedDbPersistence(db); } catch {} };
 async function onUser(u) {
-  const had = ls.get('in');
+  const had = ls.get('in'); VNotify.user(u && { uid: u.uid, token: () => u.getIdToken() });
   if (!u && had) { /* signed out here or in another vLin Labs app: leave nothing on this device */
     ls.set('in', null); ls.set('drafts', null); stopAll(); await clearCache(); return location.replace(location.pathname + (pending ? '?add=' + pending : ''));
   }
@@ -902,7 +920,7 @@ function listen() {
     }
     if (cur && chats.get(cur)?.state !== 'on') goBack();
     if (snap.size || online) loaded = true;
-    render(); if (cur) { paint(); read(); }
+    render(); if (cur) { paint(); read(); } follow();
     if (online) useInvite();
   }, bad));
   stops.push(onSnapshot(qy(collection(db, 'apps', 'say', 'groups'), where('members', 'array-contains', uid)), { includeMetadataChanges: true }, snap => {
@@ -910,7 +928,7 @@ function listen() {
     for (const c of all()) if (c.group) chats.delete(c.id);
     for (const d of snap.docs) { const c = { id: d.id, ...d.data({ serverTimestamps: 'estimate' }), group: true, state: 'on' }; chats.set(c.id, c); c.members.forEach(meet); if (c.last) meet(c.last.from); }
     if (cur && !chats.has(cur)) goBack();
-    render(); if (cur) { head(); paint(); read(); }
+    render(); if (cur) { head(); paint(); read(); } follow();
   }, e => { if (ok()) { console.warn('Say:', e); groupsOff = true; } })); /* older rules have no groups; one-on-one chats still work */
   /* Altar friends become suggestions. If its rules say no, there are just none. */
   fb.getDocs(qy(collection(db, 'friendships'), where('members', 'array-contains', uid))).then(async s => {
