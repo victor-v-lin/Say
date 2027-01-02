@@ -35,7 +35,7 @@ After changing icons or the manifest, raise `CACHE` in `sw.js`.
 
 ## Privacy
 
-Private content is locked on the person's device before it is stored (`lock.js`, the same file in every vLin Labs app). vLin Labs can't read it or reset a recovery code.
+Personal content is encrypted on the person's device before it is stored (`lock.js`, the same file in every vLin Labs app). Signing in opens it, because the key is kept in the account, so never say that vLin Labs can't read it. A few people kept their own recovery code from January 2, 2027; for them that is true until they turn it off.
 
-- Never send or log a recovery code, a key or anything a person wrote.
+- Never log a key, a code or anything a person wrote.
 - Keep `privacy.html` true: change it, and its date, whenever the app changes what it stores or shares.
